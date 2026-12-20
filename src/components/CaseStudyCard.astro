@@ -35,7 +35,6 @@ const shortName = title.split(':')[0];
       featured && links?.demo && (
         <div class="live-layer">
           <a class="live" href={links.demo} target="_blank" rel="noopener" aria-label={`${shortName} live demo (opens in a new tab)`} data-goatcounter-click={`demo-card-${entry.id}`}>
-            <span class="live-dot" aria-hidden="true" />
             Live demo ↗
           </a>
         </div>
@@ -60,18 +59,8 @@ const shortName = title.split(':')[0];
       )
     }
 
-    {
-      featured ? (
-        <ul class="tags" aria-label="Tech stack">
-          {stack.map((s) => (
-            <li class="tag">{s}</li>
-          ))}
-        </ul>
-      ) : null
-    }
-
     <div class="footer">
-      {!featured && <span class="stack">{stack.join(' · ')}</span>}
+      <span class="stack">{stack.join(' · ')}</span>
       <a class="more" href={href} aria-hidden="true" tabindex="-1">
         {featured ? 'Read the case study →' : 'Case study →'}
       </a>
@@ -109,14 +98,15 @@ const shortName = title.split(':')[0];
   }
 
   .meta {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--text-eyebrow);
+    font-variant-numeric: tabular-nums;
     color: var(--color-muted);
   }
 
   .meta.accent {
     color: var(--color-accent);
-    text-transform: uppercase;
+    font-weight: 500;
   }
 
   h3 {
@@ -154,15 +144,6 @@ const shortName = title.split(':')[0];
     border-bottom: 1px solid var(--color-line);
   }
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .footer {
     display: flex;
     justify-content: space-between;
@@ -173,8 +154,8 @@ const shortName = title.split(':')[0];
   }
 
   .stack {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
     color: var(--color-muted);
   }
 
@@ -214,10 +195,11 @@ const shortName = title.split(':')[0];
     gap: 0.6em;
     padding: 0.45em 1em;
     border-radius: 999px;
-    background: rgba(17, 17, 17, 0.85);
+    background: rgba(17, 19, 24, 0.88);
     color: #fff;
-    font-family: var(--font-mono);
-    font-size: clamp(10px, 2.2cqi, 13px);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: clamp(11px, 2.2cqi, 13px);
     line-height: 1.2;
     text-decoration: none;
     transition: background-color 0.15s ease;
@@ -235,16 +217,8 @@ const shortName = title.split(':')[0];
   /* On small covers, a smaller pill so it still fits the margin. */
   @container (max-width: 400px) {
     .live {
-      font-size: 9px;
+      font-size: 10px;
     }
-  }
-
-  .live-dot {
-    width: 0.55em;
-    height: 0.55em;
-    border-radius: 50%;
-    background: #4ade80;
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
   }
 
 

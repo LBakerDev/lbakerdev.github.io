@@ -1,19 +1,9 @@
 ---
 import { site } from '../data/site';
-import Pipeline from './Pipeline.astro';
+import HeroChart from './HeroChart.astro';
 ---
 
 <section id="top" class="hero container">
-  {
-    site.availability.open && (
-      <p class="status">
-        <span class="pulse-dot" aria-hidden="true" />
-        <span class="long">{site.availability.label}</span>
-        <span class="short">{site.availability.shortLabel}</span>
-      </p>
-    )
-  }
-
   <h1>
     Senior software engineer building <em>clear, fast</em> data products in React &amp; TypeScript.
   </h1>
@@ -32,7 +22,7 @@ import Pipeline from './Pipeline.astro';
             <path d="M3 8h10M9 4l4 4-4 4"></path>
           </svg>
         </a>
-        <a class="btn btn-outline" href={site.links.github} rel="me" data-goatcounter-click="github-hero">GitHub ↗</a>
+        <a class="secondary-link" href={site.links.github} rel="me" data-goatcounter-click="github-hero">GitHub ↗</a>
       </div>
 
       <p class="previously">
@@ -41,7 +31,7 @@ import Pipeline from './Pipeline.astro';
       </p>
     </div>
 
-    <Pipeline />
+    <HeroChart />
   </div>
 </section>
 
@@ -52,19 +42,6 @@ import Pipeline from './Pipeline.astro';
     display: flex;
     flex-direction: column;
     gap: clamp(20px, 2.4vw, 32px);
-  }
-
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-
-  .short {
-    display: none;
   }
 
   h1 {
@@ -79,16 +56,16 @@ import Pipeline from './Pipeline.astro';
     color: var(--color-accent);
   }
 
-  /* Text and actions on the left; the pipeline panel fills the space on the right. */
+  /* Text and actions on the left; the interactive chart aligns flush on the right. */
   .row {
     display: grid;
     gap: 32px;
-    align-items: start;
+    align-items: stretch;
   }
 
   @media (min-width: 1024px) {
     .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
       gap: clamp(40px, 5vw, 80px);
     }
   }
@@ -96,6 +73,7 @@ import Pipeline from './Pipeline.astro';
   .copy {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: clamp(20px, 2.4vw, 28px);
   }
 
@@ -109,43 +87,45 @@ import Pipeline from './Pipeline.astro';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
   }
 
-  /* A quiet text link, without the underline, beside the buttons. */
+  /* Quiet secondary link beside the single primary CTA. */
+  .secondary-link {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    text-decoration: none;
+    padding: 8px 4px;
+    transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-  /* "Previously at": the portfolio version of a logo row. */
+  .secondary-link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* "Previously at": plain typographic credibility row. */
   .previously {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 6px 18px;
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
+    font-size: var(--text-small);
     color: var(--color-muted);
-  }
-
-  .label {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .company {
     color: var(--color-ink);
+    font-weight: 500;
   }
 
   @media (max-width: 767px) {
-    .long {
-      display: none;
-    }
-
-    .short {
-      display: inline;
-    }
-
     .actions {
       flex-direction: column;
-      align-items: stretch;
+      align-items: flex-start;
+      gap: 12px;
     }
   }
 </style>

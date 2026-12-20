@@ -37,7 +37,7 @@ export const experience: Role[] = [
 
 // Shown as one compact line under the main list. Full detail lives in the résumé.
 export const earlier = {
-  years: '2018 — 2020',
+  years: '2018–2020',
   text: 'Frontend engineer at Buckle (insurtech startup), LivePerson and Client Command: customer portals, real-time chat and D3.js reporting dashboards.',
 };
 

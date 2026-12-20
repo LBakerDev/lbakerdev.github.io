@@ -7,14 +7,14 @@ import { site } from '../data/site';
 <section id="experience" class="section" aria-labelledby="experience-title">
   <div class="container split">
     <div class="aside">
-      <SectionHeading id="experience-title" eyebrow="02 — Experience" title="Where I've shipped" />
+      <SectionHeading id="experience-title" title="Where I've shipped" />
     </div>
     <ol class="roles">
       {
         experience.map((role) => (
           <li>
             <span class="dates">
-              {role.start} — {role.end}
+              {role.start}–{role.end}
             </span>
             <div class="role">
               <span class="title">
@@ -70,10 +70,11 @@ import { site } from '../data/site';
   }
 
   .dates {
-    width: 120px;
+    width: 112px;
     flex-shrink: 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
     color: var(--color-muted);
   }
 

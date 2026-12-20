@@ -76,10 +76,10 @@ p {
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-eyebrow);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--color-muted);
 }
 
@@ -145,11 +145,12 @@ button.btn {
 
 .tag {
   display: inline-block;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-line-strong);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-muted);
 }
 
 .placeholder {
@@ -160,7 +161,7 @@ button.btn {
   text-align: center;
   background: var(--color-placeholder);
   border-radius: var(--radius-md);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-small);
   color: var(--color-muted);
 }
@@ -186,24 +187,4 @@ button.btn {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* Delight 01 — the status dot breathes. Calm, slow, and only where it means "available". */
-@keyframes breathe {
-  0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(31, 138, 76, 0); }
-  35% { box-shadow: 0 0 0 6px rgba(31, 138, 76, 0.14); }
-}
-
-.pulse-dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: var(--radius-pill);
-  background: var(--color-success);
-  flex-shrink: 0;
-  animation: breathe 4s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pulse-dot { animation: none; }
 }

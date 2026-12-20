@@ -1,0 +1,369 @@
+---
+/**
+ * Interactive Audience Growth preview for the hero, replacing the animated terminal
+ * with a live data-product widget that aligns flush with the hero copy column.
+ * Renders the 30-day view server-side so it works cleanly before hydration or without JS.
+ */
+---
+
+<figure class="chart-card" aria-label="Interactive audience growth by channel across Email, SMS, and WhatsApp (sample data)">
+  <div class="top">
+    <div class="title-group">
+      <span class="title">Audience growth</span>
+      <a class="case-link" href="/work/mailchimp-audience-analytics/" data-goatcounter-click="hero-chart-case-study">
+        Case study →
+      </a>
+    </div>
+    <div class="seg" role="group" aria-label="Timeframe">
+      <button type="button" data-range="7d" aria-pressed="false">7d</button>
+      <button type="button" data-range="30d" aria-pressed="true">30d</button>
+      <button type="button" data-range="90d" aria-pressed="false">90d</button>
+    </div>
+  </div>
+
+  <div class="headline">
+    <span class="total" data-chart-total>24,630</span>
+    <span class="delta" data-chart-delta>+4.2% vs. prior 30d</span>
+  </div>
+
+  <svg class="chart" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="hero-chart-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2446c8" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="#2446c8" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <line x1="0" y1="16" x2="360" y2="16" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
+    <line x1="0" y1="42" x2="360" y2="42" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
+    <line x1="0" y1="68" x2="360" y2="68" stroke="currentColor" stroke-opacity="0.12" />
+    <path
+      data-chart-area
+      fill="url(#hero-chart-fill)"
+      d="M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6 L 360 68 L 0 68 Z"
+    />
+    <path
+      data-chart-path="email"
+      fill="none"
+      stroke="#94a3b8"
+      stroke-width="1.6"
+      stroke-opacity="0.35"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"
+      d="M 0 62 C 80 58, 165 54, 245 50 C 300 47, 332 45, 360 42"
+    />
+    <path
+      data-chart-path="sms"
+      fill="none"
+      stroke="#111318"
+      stroke-width="1.6"
+      stroke-opacity="0.35"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"
+      d="M 0 63 C 80 56, 160 46, 245 36 C 300 30, 335 26, 360 23"
+    />
+    <path
+      data-chart-path="wa"
+      fill="none"
+      stroke="#2446c8"
+      stroke-width="2.6"
+      stroke-opacity="1"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"
+      d="M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6"
+    />
+  </svg>
+
+  <div class="channels" role="group" aria-label="Highlight channel">
+    <button type="button" class="ch" data-ch="wa" aria-pressed="true">
+      <span class="ch-name"><i class="swatch" style="background: var(--color-accent);" aria-hidden="true"></i>WhatsApp</span>
+      <span class="ch-val" data-ch-val="wa">+12.8%</span>
+    </button>
+    <button type="button" class="ch" data-ch="sms" aria-pressed="false">
+      <span class="ch-name"><i class="swatch" style="background: var(--color-ink);" aria-hidden="true"></i>SMS</span>
+      <span class="ch-val" data-ch-val="sms">+6.1%</span>
+    </button>
+    <button type="button" class="ch" data-ch="email" aria-pressed="false">
+      <span class="ch-name"><i class="swatch" style="background: #94a3b8;" aria-hidden="true"></i>Email</span>
+      <span class="ch-val" data-ch-val="email">+3.3%</span>
+    </button>
+  </div>
+</figure>
+
+<style>
+  .chart-card {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 0 0 auto;
+    padding: 16px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 12px 28px -24px rgba(17, 19, 24, 0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .case-link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .case-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    flex-shrink: 0;
+  }
+
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seg button:hover {
+    color: var(--color-ink);
+  }
+
+  .seg button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .headline {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .total {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  .delta {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-success);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart {
+    width: 100%;
+    height: 66px;
+    display: block;
+    overflow: visible;
+  }
+
+  .channels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .ch {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    padding: 5px 7px;
+    margin: -4px;
+    border-radius: 8px;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ch:hover,
+  .ch[aria-pressed='true'] {
+    background: var(--color-bg);
+  }
+
+  .ch-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ch-val {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 1023px) {
+    .chart-card {
+      margin-left: 0;
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .channels {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .ch {
+      margin: 0;
+    }
+  }
+</style>
+
+<script>
+  type RangeKey = '7d' | '30d' | '90d';
+  type ChannelKey = 'wa' | 'sms' | 'email';
+
+  const DATA: Record<
+    RangeKey,
+    { total: string; delta: string; vals: Record<ChannelKey, string>; paths: Record<ChannelKey, string> }
+  > = {
+    '7d': {
+      total: '24,630',
+      delta: '+1.4% vs. prior 7d',
+      vals: { wa: '+4.9%', sms: '+2.2%', email: '+0.9%' },
+      paths: {
+        email: 'M 0 60 C 70 58, 160 56, 240 54 C 295 53, 330 51, 360 49',
+        sms: 'M 0 61 C 75 56, 155 49, 240 43 C 295 39, 330 35, 360 32',
+        wa: 'M 0 62 C 70 54, 150 40, 235 30 C 295 23, 330 18, 360 13',
+      },
+    },
+    '30d': {
+      total: '24,630',
+      delta: '+4.2% vs. prior 30d',
+      vals: { wa: '+12.8%', sms: '+6.1%', email: '+3.3%' },
+      paths: {
+        email: 'M 0 62 C 80 58, 165 54, 245 50 C 300 47, 332 45, 360 42',
+        sms: 'M 0 63 C 80 56, 160 46, 245 36 C 300 30, 335 26, 360 23',
+        wa: 'M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6',
+      },
+    },
+    '90d': {
+      total: '24,630',
+      delta: '+11.6% vs. prior 90d',
+      vals: { wa: '+34.2%', sms: '+15.4%', email: '+7.8%' },
+      paths: {
+        email: 'M 0 63 C 90 58, 175 49, 255 42 C 305 38, 335 35, 360 32',
+        sms: 'M 0 64 C 85 54, 165 40, 250 29 C 300 22, 335 18, 360 15',
+        wa: 'M 0 66 C 70 58, 145 36, 225 17 C 285 8, 328 5, 360 3',
+      },
+    },
+  };
+
+  document.querySelectorAll<HTMLElement>('.chart-card').forEach((card) => {
+    let range: RangeKey = '30d';
+    let channel: ChannelKey = 'wa';
+
+    const totalEl = card.querySelector<HTMLElement>('[data-chart-total]');
+    const deltaEl = card.querySelector<HTMLElement>('[data-chart-delta]');
+    const areaEl = card.querySelector<SVGPathElement>('[data-chart-area]');
+    const rangeBtns = card.querySelectorAll<HTMLButtonElement>('[data-range]');
+    const chBtns = card.querySelectorAll<HTMLButtonElement>('[data-ch]');
+
+    const render = () => {
+      const d = DATA[range];
+      if (totalEl) totalEl.textContent = d.total;
+      if (deltaEl) deltaEl.textContent = d.delta;
+
+      (['wa', 'sms', 'email'] as ChannelKey[]).forEach((k) => {
+        const valEl = card.querySelector<HTMLElement>(`[data-ch-val="${k}"]`);
+        if (valEl) valEl.textContent = d.vals[k];
+
+        const pathEl = card.querySelector<SVGPathElement>(`[data-chart-path="${k}"]`);
+        if (pathEl) {
+          pathEl.setAttribute('d', d.paths[k]);
+          pathEl.setAttribute('stroke-opacity', k === channel ? '1' : '0.35');
+          pathEl.setAttribute('stroke-width', k === channel ? '2.6' : '1.6');
+        }
+      });
+
+      if (areaEl) areaEl.setAttribute('d', `${d.paths[channel]} L 360 68 L 0 68 Z`);
+
+      rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === range)));
+      chBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === channel)));
+    };
+
+    rangeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = b.dataset.range as RangeKey | undefined;
+        if (next && next in DATA) {
+          range = next;
+          render();
+        }
+      });
+    });
+
+    chBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = b.dataset.ch as ChannelKey | undefined;
+        if (next) {
+          channel = next;
+          render();
+        }
+      });
+    });
+
+    render();
+  });
+</script>
