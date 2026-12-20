@@ -2,39 +2,52 @@
 title: 'Mailchimp Audience Analytics'
 company: 'Intuit Mailchimp'
 year: '2024–2026'
-role: 'Software Engineer · frontend for analytics reporting'
+role: 'Software Engineer, Analytics Frontend'
 summary: 'Small businesses open Mailchimp with one question: is my audience growing? I built the reporting that answers it, across email, SMS and WhatsApp.'
 order: 1
 metrics:
+  - value: '2.4M'
+    label: "monthly users on Mailchimp's reporting platform"
+  - value: '< 5 min'
+    label: 'SMS reporting freshness on the rebuilt UI, down from hours'
   - value: '8'
-    label: 'pages and components moved from REST to GraphQL'
-  - value: '3'
-    label: 'engineers I led on WhatsApp reporting'
+    label: 'reporting surfaces moved to GraphQL, leading 3 engineers'
 stack: ['React', 'TypeScript', 'GraphQL', 'Highcharts']
 cover: '../../assets/work/audience-cover-v2.png'
 coverAlt: 'Recreation of an audience analytics page: a 7, 30 and 90 day selector, total contacts of 24,630 up 4.2% from the previous period, totals and growth by channel for email, SMS, WhatsApp and unsubscribed, and a chart comparing growth by channel, with WhatsApp growing fastest. Sample data.'
+coverCaption: 'Interactive recreation with sample data. No internal screenshots, metrics, or code from Mailchimp are shown.'
 ---
-
-> The screens here are a recreation with sample data. No internal screenshots, numbers or code from Mailchimp are shown.
 
 ## The question behind the page
 
-Most people who open an analytics page aren't looking for analytics. They have one question: "Is my audience growing, and where is it coming from?" The page had to answer that at a glance for someone running a bakery, and still hold up for a marketer digging into last quarter by channel.
+Most people who open an analytics page aren't looking for analytics. They have one question: "Is my audience growing, and where is it coming from?" The interface had to answer that at a glance for someone running a bakery, and still hold up for a marketer comparing last quarter by channel.
 
-Two details carry most of the weight. One time control (7, 30 or 90 days) drives every number and chart on the page. And unsubscribed contacts are shown next to each channel instead of quietly dropped, so the rows always add up to the headline total and nobody wonders why the math doesn't match.
+Two product constraints shaped every screen I worked on. One timeframe selector (7, 30, or 90 days) drives every KPI and chart together so numbers never drift out of sync. And unsubscribed contacts sit as a dedicated row alongside Email, SMS, and WhatsApp instead of being quietly dropped, so the channel rows always add up to the headline total.
 
-## What I worked on
+## Moving 8 reporting surfaces to GraphQL
 
-**Leading WhatsApp reporting.** I led a team of three frontend engineers and partnered with product, design and backend to move five WhatsApp reporting surfaces to GraphQL. Each chart now asks for exactly the metrics it shows, which made the pages faster to build on and easier to reason about.
+Across Mailchimp's reporting frontend, I helped move eight pages and components off legacy REST endpoints onto GraphQL. Instead of hand-writing separate payloads per view, the frontend builds declarative report-definition objects (filters, date ranges, and time buckets) and passes them through an internal GraphQL boundary library that returns aggregated time-series buckets. Each chart asks only for the metrics it renders, which keeps query shapes predictable when timeframe or audience filters change.
 
-**SMS results in minutes, not hours.** I rebuilt SMS recipient reporting to stream delivery and engagement metrics as they arrive. People used to wait hours to see how a send performed; now they can catch a problem while there's still time to fix it.
+### Leading WhatsApp reporting
 
-**A widget on the homepage.** With a partner team, I built the Marketing Snapshot widget on Intuit's App Fabric micro-frontend platform, surfacing engagement and attributed revenue on Mailchimp's homepage.
+I led three frontend engineers across four partner teams through Phase 1 and Phase 2 to ship five WhatsApp reporting surfaces on schedule. Beyond writing the React and TypeScript views, I wrote and prioritized the frontend user stories, broke delivery into shippable phases, and aligned query contracts with backend and design before implementation started.
 
-**Audience Analytics, built to be trusted.** I moved three Audience Analytics components to GraphQL and built their Playwright end-to-end suite. In reporting, a wrong number looks exactly like a right one, so tests are what keep the page honest.
+### Audience Dashboard and multi-backend charting
 
-**Shared chart components.** I migrated the email click-performance view to TypeScript and built reusable chart components, so new reports share one look and behavior instead of each reinventing it.
+I built the Audience Dashboard from the ground up, covering layout, audience selector, datepicker state, responsive breakpoints, and zero-contact empty states. For Contacts Over Time and Net Contact Growth, I wired SVG Highcharts views to multiple data sources (monolith and Customer Data Platform) while keeping loading, empty, and error states consistent.
+
+## Near-real-time SMS reporting and homepage widgets
+
+When backend moved SMS reporting off a slower middleware path to a direct near-real-time endpoint, I rebuilt the frontend data transformation and recipient reporting table to consume the new payload cleanly. Customers went from waiting hours for send results to seeing delivery and engagement in under five minutes, early enough to catch an issue mid-campaign.
+
+With a partner team, I also built the Marketing Snapshot widget inside Intuit's App Fabric micro-frontend platform, serving 1.1M monthly users on Mailchimp's homepage. I wired shared CDP metric retrieval used across Marketing Snapshot, Audience, and Revenue views while keeping widget failures isolated from the host page.
+
+## Keeping numbers trustworthy in production
+
+- **Reusable TypeScript charts and legacy migrations:** Migrated the Click Performance report off legacy Dojo to React and TypeScript with sorting, pagination, viewer permissions, and export parity, while standardizing shared Highcharts components so new reports share one behavior.
+- **Automated verification:** Authored Playwright end-to-end suites and Jest/React Testing Library coverage across Audience Analytics, Audience Dashboard, and date-range flows. In reporting, a wrong number looks identical to a right one, so automated assertions around totals and state transitions keep releases honest.
+- **Controlled rollouts and observability:** Shipped behind feature flags and progressive ramps, instrumented user interactions, and monitored production health with Splunk, Bugsnag, FullStory, and RUM, finishing my first year with zero production incidents on my deliverables.
 
 ## What I took away
 
-The hardest part of analytics UI isn't the chart. It's trust. People act on these numbers, so every total has to reconcile, every comparison has to say what it's comparing against, and the page has to be honest about what it doesn't know yet. That idea carried straight into how I approach my own work, including [Caldera](/work/caldera/).
+The hardest part of analytics UI isn't the chart. It's trust. People make business decisions on these numbers, so every total has to reconcile, every comparison has to state its baseline, and the interface has to be honest about what it doesn't know yet. That same principle guides my own projects, including [Meridian](/work/meridian/) and [Caldera](/work/caldera/).

@@ -1,0 +1,542 @@
+---
+/**
+ * Interactive Cool Alabaster + Cobalt recreation of Mailchimp Audience Analytics
+ * using sample data. Renders the 30-day state server-side so it works before
+ * hydration or without JavaScript, and adapts cleanly down to 390px mobile.
+ */
+---
+
+<div
+  class="aa-cover"
+  role="region"
+  aria-label="Interactive recreation of Mailchimp Audience Analytics with sample data"
+>
+  <div class="aa-top">
+    <div class="aa-heading">
+      <span class="aa-title">Audience analytics</span>
+      <span class="aa-sub" data-aa-sub>
+        Your audience grew <strong>+4.2%</strong> over the last 30 days. WhatsApp is growing fastest.
+      </span>
+    </div>
+    <div class="aa-seg" role="group" aria-label="Timeframe">
+      <button type="button" data-aa-range="7d" aria-pressed="false">7 days</button>
+      <button type="button" data-aa-range="30d" aria-pressed="true">30 days</button>
+      <button type="button" data-aa-range="90d" aria-pressed="false">90 days</button>
+    </div>
+  </div>
+
+  <div class="aa-body">
+    <div class="aa-summary">
+      <div>
+        <div class="aa-kpi-label">Total contacts</div>
+        <div class="aa-kpi-row">
+          <span class="aa-kpi-num" data-aa-total>24,630</span>
+          <span class="aa-kpi-delta" data-aa-delta>+993 (+4.2%) vs. prior 30d</span>
+        </div>
+      </div>
+
+      <div class="aa-rows" role="group" aria-label="Channel breakdown">
+        <button type="button" class="aa-row" data-aa-ch="email" aria-pressed="false">
+          <span class="aa-row-name"><i class="aa-swatch" style="background: #94a3b8;" aria-hidden="true"></i>Email</span>
+          <span class="aa-row-count" data-aa-count="email">18,240</span>
+          <span class="aa-row-pct" data-aa-pct="email">+3.3%</span>
+        </button>
+        <button type="button" class="aa-row" data-aa-ch="sms" aria-pressed="false">
+          <span class="aa-row-name"><i class="aa-swatch" style="background: var(--color-ink);" aria-hidden="true"></i>SMS</span>
+          <span class="aa-row-count" data-aa-count="sms">4,310</span>
+          <span class="aa-row-pct" data-aa-pct="sms">+6.1%</span>
+        </button>
+        <button type="button" class="aa-row" data-aa-ch="wa" aria-pressed="true">
+          <span class="aa-row-name"><i class="aa-swatch" style="background: var(--color-accent);" aria-hidden="true"></i>WhatsApp</span>
+          <span class="aa-row-count" data-aa-count="wa">1,120</span>
+          <span class="aa-row-pct" data-aa-pct="wa">+12.8%</span>
+        </button>
+        <button type="button" class="aa-row aa-unsub" data-aa-ch="unsub" aria-pressed="false">
+          <span class="aa-row-name"><i class="aa-swatch" style="background: #cbd5e1;" aria-hidden="true"></i>Unsubscribed</span>
+          <span class="aa-row-count" data-aa-count="unsub">960</span>
+          <span class="aa-row-pct neg" data-aa-pct="unsub">-1.8%</span>
+        </button>
+      </div>
+
+      <div class="aa-reconcile">18,240 + 4,310 + 1,120 + 960 = 24,630 total</div>
+    </div>
+
+    <div class="aa-chart-panel">
+      <div class="aa-chart-head">
+        <span class="aa-chart-title">Growth by channel</span>
+        <span class="aa-chart-sub">% change in subscribed contacts</span>
+      </div>
+
+      <svg class="aa-svg" viewBox="0 0 560 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="aa-cover-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2446c8" stop-opacity="0.13" />
+            <stop offset="100%" stop-color="#2446c8" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1="36" y1="24" x2="462" y2="24" stroke="#e1e5ed" stroke-dasharray="3 4" />
+        <line x1="36" y1="82" x2="462" y2="82" stroke="#e1e5ed" stroke-dasharray="3 4" />
+        <line x1="36" y1="140" x2="462" y2="140" stroke="#e1e5ed" stroke-dasharray="3 4" />
+        <line x1="36" y1="196" x2="462" y2="196" stroke="#c8d0dd" />
+
+        <text x="28" y="28" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="0">+14%</text>
+        <text x="28" y="86" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="1">+7%</text>
+        <text x="28" y="144" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="2">+3%</text>
+        <text x="28" y="200" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+
+        <path
+          data-aa-area
+          fill="url(#aa-cover-fill)"
+          d="M 36 192 C 145 158, 285 82, 462 34 L 462 196 L 36 196 Z"
+        />
+        <path
+          data-aa-line="email"
+          fill="none"
+          stroke="#94a3b8"
+          stroke-width="1.75"
+          stroke-opacity="0.32"
+          stroke-linecap="round"
+          d="M 36 188 C 160 178, 300 162, 462 148"
+        />
+        <path
+          data-aa-line="sms"
+          fill="none"
+          stroke="#111318"
+          stroke-width="1.75"
+          stroke-opacity="0.32"
+          stroke-linecap="round"
+          d="M 36 190 C 155 168, 295 130, 462 102"
+        />
+        <path
+          data-aa-line="wa"
+          fill="none"
+          stroke="#2446c8"
+          stroke-width="3"
+          stroke-opacity="1"
+          stroke-linecap="round"
+          d="M 36 192 C 145 158, 285 82, 462 34"
+        />
+
+        <circle data-aa-dot="email" cx="462" cy="148" r="3.5" fill="#94a3b8" fill-opacity="0.4" />
+        <circle data-aa-dot="sms" cx="462" cy="102" r="3.5" fill="#111318" fill-opacity="0.4" />
+        <circle data-aa-dot="wa" cx="462" cy="34" r="4.5" fill="#2446c8" fill-opacity="1" />
+
+        <text data-aa-lbl="wa" x="472" y="38" font-size="12" font-weight="600" fill="#2446c8" opacity="1">WhatsApp +12.8%</text>
+        <text data-aa-lbl="sms" x="472" y="106" font-size="12" font-weight="500" fill="#111318" opacity="0.55">SMS +6.1%</text>
+        <text data-aa-lbl="email" x="472" y="152" font-size="12" font-weight="500" fill="#64748b" opacity="0.55">Email +3.3%</text>
+
+        <text data-aa-x="0" x="36" y="214" font-size="11" fill="#64748b">Day 1</text>
+        <text data-aa-x="1" x="249" y="214" text-anchor="middle" font-size="11" fill="#64748b">Day 15</text>
+        <text data-aa-x="2" x="462" y="214" text-anchor="end" font-size="11" fill="#64748b">Day 30</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .aa-cover {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    padding: clamp(18px, 2.8vw, 32px);
+    box-shadow: 0 18px 40px -32px rgba(17, 19, 24, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .aa-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .aa-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .aa-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .aa-sub {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aa-sub :global(strong) {
+    color: var(--color-success);
+    font-weight: 600;
+  }
+
+  .aa-seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    flex-shrink: 0;
+  }
+
+  .aa-seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .aa-seg button:hover {
+    color: var(--color-ink);
+  }
+
+  .aa-seg button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-bg);
+  }
+
+  .aa-body {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 44px);
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .aa-body {
+      grid-template-columns: 1fr;
+    }
+
+    .aa-row {
+      margin-inline: 0;
+    }
+  }
+
+  .aa-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .aa-kpi-label {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  .aa-kpi-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .aa-kpi-num {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .aa-kpi-delta {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-success);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aa-rows {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-line);
+    padding-top: 8px;
+  }
+
+  .aa-row {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font-body);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 10px;
+    margin-inline: -10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .aa-row:hover,
+  .aa-row[aria-pressed='true'] {
+    background: var(--color-bg);
+  }
+
+  .aa-row.aa-unsub {
+    border-top: 1px dashed var(--color-line);
+    margin-top: 4px;
+    padding-top: 11px;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .aa-row-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .aa-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .aa-row-count {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .aa-row-pct {
+    min-width: 58px;
+    text-align: right;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-success);
+  }
+
+  .aa-row-pct.neg {
+    color: var(--color-muted);
+  }
+
+  .aa-reconcile {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    padding-top: 4px;
+  }
+
+  .aa-chart-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 18px 20px 14px;
+  }
+
+  .aa-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .aa-chart-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .aa-chart-sub {
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
+  .aa-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .aa-svg text {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  type RangeKey = '7d' | '30d' | '90d';
+  type RowKey = 'email' | 'sms' | 'wa' | 'unsub';
+  type ChartKey = 'email' | 'sms' | 'wa';
+
+  const DATA: Record<
+    RangeKey,
+    {
+      subPct: string;
+      subWindow: string;
+      delta: string;
+      counts: Record<RowKey, string>;
+      pcts: Record<RowKey, string>;
+      y: [string, string, string];
+      x: [string, string, string];
+      paths: Record<ChartKey, { d: string; y: number }>;
+    }
+  > = {
+    '7d': {
+      subPct: '+1.4%',
+      subWindow: '7 days',
+      delta: '+340 (+1.4%) vs. prior 7d',
+      counts: { email: '18,240', sms: '4,310', wa: '1,120', unsub: '960' },
+      pcts: { email: '+0.9%', sms: '+2.2%', wa: '+4.9%', unsub: '-0.6%' },
+      y: ['+6%', '+3%', '+1%'],
+      x: ['Mon', 'Thu', 'Sun'],
+      paths: {
+        email: { d: 'M 36 184 C 150 180, 290 172, 462 162', y: 162 },
+        sms: { d: 'M 36 186 C 150 172, 290 144, 462 118', y: 118 },
+        wa: { d: 'M 36 188 C 145 162, 285 98, 462 48', y: 48 },
+      },
+    },
+    '30d': {
+      subPct: '+4.2%',
+      subWindow: '30 days',
+      delta: '+993 (+4.2%) vs. prior 30d',
+      counts: { email: '18,240', sms: '4,310', wa: '1,120', unsub: '960' },
+      pcts: { email: '+3.3%', sms: '+6.1%', wa: '+12.8%', unsub: '-1.8%' },
+      y: ['+14%', '+7%', '+3%'],
+      x: ['Day 1', 'Day 15', 'Day 30'],
+      paths: {
+        email: { d: 'M 36 188 C 160 178, 300 162, 462 148', y: 148 },
+        sms: { d: 'M 36 190 C 155 168, 295 130, 462 102', y: 102 },
+        wa: { d: 'M 36 192 C 145 158, 285 82, 462 34', y: 34 },
+      },
+    },
+    '90d': {
+      subPct: '+11.6%',
+      subWindow: '90 days',
+      delta: '+2,560 (+11.6%) vs. prior 90d',
+      counts: { email: '18,240', sms: '4,310', wa: '1,120', unsub: '960' },
+      pcts: { email: '+7.8%', sms: '+15.4%', wa: '+34.2%', unsub: '-3.1%' },
+      y: ['+35%', '+18%', '+8%'],
+      x: ['Month 1', 'Month 2', 'Month 3'],
+      paths: {
+        email: { d: 'M 36 188 C 165 174, 305 154, 462 138', y: 138 },
+        sms: { d: 'M 36 190 C 160 160, 295 114, 462 92', y: 92 },
+        wa: { d: 'M 36 192 C 140 150, 270 64, 462 24', y: 24 },
+      },
+    },
+  };
+
+  const LABELS: Record<ChartKey, string> = { wa: 'WhatsApp', sms: 'SMS', email: 'Email' };
+
+  document.querySelectorAll<HTMLElement>('.aa-cover').forEach((root) => {
+    let range: RangeKey = '30d';
+    let selectedRow: RowKey = 'wa';
+
+    const subEl = root.querySelector<HTMLElement>('[data-aa-sub]');
+    const deltaEl = root.querySelector<HTMLElement>('[data-aa-delta]');
+    const areaEl = root.querySelector<SVGPathElement>('[data-aa-area]');
+    const rangeBtns = root.querySelectorAll<HTMLButtonElement>('[data-aa-range]');
+    const rowBtns = root.querySelectorAll<HTMLButtonElement>('[data-aa-ch]');
+
+    const render = () => {
+      const d = DATA[range];
+      if (subEl) {
+        subEl.innerHTML = `Your audience grew <strong>${d.subPct}</strong> over the last ${d.subWindow}. WhatsApp is growing fastest.`;
+      }
+      if (deltaEl) deltaEl.textContent = d.delta;
+
+      (['email', 'sms', 'wa', 'unsub'] as RowKey[]).forEach((k) => {
+        const countEl = root.querySelector<HTMLElement>(`[data-aa-count="${k}"]`);
+        const pctEl = root.querySelector<HTMLElement>(`[data-aa-pct="${k}"]`);
+        if (countEl) countEl.textContent = d.counts[k];
+        if (pctEl) pctEl.textContent = d.pcts[k];
+      });
+
+      d.y.forEach((txt, i) => {
+        const el = root.querySelector<SVGTextElement>(`[data-aa-y="${i}"]`);
+        if (el) el.textContent = txt;
+      });
+      d.x.forEach((txt, i) => {
+        const el = root.querySelector<SVGTextElement>(`[data-aa-x="${i}"]`);
+        if (el) el.textContent = txt;
+      });
+
+      const activeChart: ChartKey = selectedRow === 'unsub' ? 'wa' : selectedRow;
+      (['email', 'sms', 'wa'] as ChartKey[]).forEach((k) => {
+        const line = root.querySelector<SVGPathElement>(`[data-aa-line="${k}"]`);
+        const dot = root.querySelector<SVGCircleElement>(`[data-aa-dot="${k}"]`);
+        const lbl = root.querySelector<SVGTextElement>(`[data-aa-lbl="${k}"]`);
+        const isActive = k === activeChart;
+
+        if (line) {
+          line.setAttribute('d', d.paths[k].d);
+          line.setAttribute('stroke-opacity', isActive ? '1' : '0.32');
+          line.setAttribute('stroke-width', isActive ? '3' : '1.75');
+        }
+        if (dot) {
+          dot.setAttribute('cy', String(d.paths[k].y));
+          dot.setAttribute('fill-opacity', isActive ? '1' : '0.4');
+        }
+        if (lbl) {
+          lbl.setAttribute('y', String(d.paths[k].y + 4));
+          lbl.setAttribute('opacity', isActive ? '1' : '0.55');
+          lbl.textContent = `${LABELS[k]} ${d.pcts[k]}`;
+        }
+      });
+
+      if (areaEl) {
+        areaEl.setAttribute('d', `${d.paths[activeChart].d} L 462 196 L 36 196 Z`);
+      }
+
+      rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aaRange === range)));
+      rowBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aaCh === selectedRow)));
+    };
+
+    rangeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = b.dataset.aaRange as RangeKey | undefined;
+        if (next && next in DATA) {
+          range = next;
+          render();
+        }
+      });
+    });
+
+    rowBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = b.dataset.aaCh as RowKey | undefined;
+        if (next) {
+          selectedRow = next;
+          render();
+        }
+      });
+    });
+
+    render();
+  });
+</script>
