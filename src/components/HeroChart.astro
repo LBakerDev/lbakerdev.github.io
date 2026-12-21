@@ -709,7 +709,6 @@ const pointLabel = (s: Series, i: number) =>
     let h = 0;
     let tipW = 0;
     let tipH = 0;
-    let left = 0;
     let pendingX = 0;
     let frame = 0;
 
@@ -790,10 +789,15 @@ const pointLabel = (s: Series, i: number) =>
       panel.dataset.ready = '';
     }).observe(plot);
 
-    // Pointer: one cached rect per hover, and at most one update per frame.
+    // Pointer: at most one update per frame. The chart's position is read inside that
+    // frame rather than cached on pointerenter, because pointerenter never reaches us if
+    // the cursor was already over the chart when this script loaded. Reading a rect here
+    // is cheap: we only ever write transforms, so there is no pending layout to flush.
     const indexAt = (clientX: number) => {
       const last = lastIndex();
-      return Math.min(last, Math.max(0, Math.round(((clientX - left) / w) * last)));
+      const rect = hit.getBoundingClientRect();
+      if (!rect.width) return last;
+      return Math.min(last, Math.max(0, Math.round(((clientX - rect.left) / rect.width) * last)));
     };
     const queue = (clientX: number) => {
       pendingX = clientX;
@@ -805,13 +809,7 @@ const pointLabel = (s: Series, i: number) =>
       });
     };
 
-    hit.addEventListener('pointerenter', () => {
-      left = hit.getBoundingClientRect().left;
-    });
-    hit.addEventListener('pointerdown', (e) => {
-      left = hit.getBoundingClientRect().left;
-      queue(e.clientX);
-    });
+    hit.addEventListener('pointerdown', (e) => queue(e.clientX));
     hit.addEventListener('pointermove', (e) => queue(e.clientX), { passive: true });
     hit.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'touch') return; // keep the tapped day until the next tap or blur
