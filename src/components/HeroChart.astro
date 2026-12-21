@@ -1,133 +1,285 @@
 ---
 /**
- * Interactive Audience Growth preview for the hero, replacing the animated terminal
- * with a live data-product widget that aligns flush with the hero copy column.
- * Renders the 30-day view server-side so it works cleanly before hydration or without JS.
+ * Hero chart: audience growth by channel across Email, SMS and WhatsApp (sample data).
+ *
+ * The series are generated at build time, and the 30-day view is rendered on the server,
+ * so the chart reads correctly before hydration and without JavaScript. The script below
+ * only adds the range and channel toggles and the hover / keyboard tooltip.
  */
+
+type RangeKey = '7d' | '30d' | '90d';
+type ChannelKey = 'wa' | 'sms' | 'email';
+
+const RANGES: RangeKey[] = ['7d', '30d', '90d'];
+const CHANNELS: ChannelKey[] = ['wa', 'sms', 'email'];
+const NAMES: Record<ChannelKey, string> = { wa: 'WhatsApp', sms: 'SMS', email: 'Email' };
+const DEFAULT_RANGE: RangeKey = '30d';
+
+// Where each channel ends up over each range, and the headline numbers.
+const FINAL: Record<RangeKey, Record<ChannelKey, number>> = {
+  '7d': { wa: 4.9, sms: 2.2, email: 0.9 },
+  '30d': { wa: 12.8, sms: 6.1, email: 3.3 },
+  '90d': { wa: 34.2, sms: 15.4, email: 7.8 },
+};
+// Total contacts: 24,630 today, and what each range added. Matches the Mailchimp case
+// study's figures (+340, +993, +2,560); channel sizes weight the daily total.
+const END_TOTAL = 24630;
+const ADDED: Record<RangeKey, number> = { '7d': 340, '30d': 993, '90d': 2560 };
+const CHANNEL_SIZE: Record<ChannelKey, number> = { email: 18240, sms: 4310, wa: 1120 };
+const fmt = (v: number) => v.toLocaleString('en-US');
+const pctOf = (part: number, base: number) => `${((part / base) * 100).toFixed(1)}%`;
+const SPAN: Record<RangeKey, { days: number; step: number }> = {
+  '7d': { days: 7, step: 1 },
+  '30d': { days: 30, step: 1 },
+  '90d': { days: 90, step: 3 },
+};
+// Higher = growth concentrated later in the period.
+const CURVE: Record<ChannelKey, number> = { wa: 1.6, sms: 1.25, email: 1 };
+const END = new Date(2026, 11, 20);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Chart coordinates: a 360 × 72 viewBox, plotted between y = 70 (bottom) and y = 4.
+const VB_W = 360;
+const VB_H = 72;
+const BASE_Y = 70;
+
+const round = (v: number, p = 2) => Math.round(v * 10 ** p) / 10 ** p;
+// Deterministic noise, so every build draws the same lines.
+const noise = (k: number) => {
+  const x = Math.sin(k * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+// Smooth line through the points (Catmull-Rom converted to cubic Béziers).
+const smooth = (xs: number[], ys: number[]) => {
+  const p = xs.map((x, i) => [x, ys[i]]);
+  let d = `M ${round(p[0][0])} ${round(p[0][1])}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] ?? p[i];
+    const p1 = p[i];
+    const p2 = p[i + 1];
+    const p3 = p[i + 2] ?? p2;
+    d += ` C ${round(p1[0] + (p2[0] - p0[0]) / 6)} ${round(p1[1] + (p2[1] - p0[1]) / 6)}, ${round(
+      p2[0] - (p3[0] - p1[0]) / 6,
+    )} ${round(p2[1] - (p3[1] - p1[1]) / 6)}, ${round(p2[0])} ${round(p2[1])}`;
+  }
+  return d;
+};
+
+type Series = {
+  dates: string[];
+  vals: Record<ChannelKey, number[]>;
+  ys: Record<ChannelKey, number[]>;
+  paths: Record<ChannelKey, string>;
+  totals: number[];
+  delta: string;
+};
+
+const DATA = Object.fromEntries(
+  RANGES.map((r, ri) => {
+    const { days, step } = SPAN[r];
+    const n = days / step + 1;
+    const dates = Array.from({ length: n }, (_, i) => {
+      const d = new Date(END);
+      d.setDate(d.getDate() - (days - i * step));
+      return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+    });
+    const xs = dates.map((_, i) => (i / (n - 1)) * VB_W);
+    const max = FINAL[r].wa * 1.04;
+    const vals = {} as Record<ChannelKey, number[]>;
+    const ys = {} as Record<ChannelKey, number[]>;
+    const paths = {} as Record<ChannelKey, string>;
+    CHANNELS.forEach((k, ki) => {
+      const f = FINAL[r][k];
+      vals[k] = dates.map((_, i) => {
+        const t = i / (n - 1);
+        const wobble = (noise(ri * 997 + ki * 131 + i) - 0.5) * 0.035 * f * Math.sin(Math.PI * t);
+        return round(Math.max(0, f * t ** CURVE[k] + wobble), 1);
+      });
+      ys[k] = vals[k].map((v) => round(BASE_Y - (v / max) * 66));
+      paths[k] = smooth(xs, ys[k]);
+    });
+    // Daily total: the range's start plus its additions, paced by the size-weighted channel growth.
+    const start = END_TOTAL - ADDED[r];
+    const weight = (i: number) => CHANNELS.reduce((sum, k) => sum + CHANNEL_SIZE[k] * vals[k][i], 0);
+    const end = weight(n - 1);
+    const totals = dates.map((_, i) => Math.round(start + ADDED[r] * (weight(i) / end)));
+    const delta = `+${fmt(ADDED[r])} (+${pctOf(ADDED[r], start)}) vs. prior ${r}`;
+    return [r, { dates, vals, ys, paths, totals, delta } satisfies Series];
+  }),
+) as Record<RangeKey, Series>;
+
+const initial = DATA[DEFAULT_RANGE];
+const last = initial.dates.length - 1;
+const pct = (v: number) => `+${v.toFixed(1)}%`;
+const areaPath = (r: RangeKey, k: ChannelKey) => `${DATA[r].paths[k]} L ${VB_W} ${BASE_Y} L 0 ${BASE_Y} Z`;
+const pointLabel = (s: Series, i: number) =>
+  `${fmt(s.totals[i])} contacts on ${s.dates[i]}. Growth by channel: ${CHANNELS.map((k) => `${NAMES[k]} ${pct(s.vals[k][i])}`).join(', ')}. Use the arrow keys to move between days.`;
 ---
 
-<figure class="chart-card" aria-label="Interactive audience growth by channel across Email, SMS, and WhatsApp (sample data)">
-  <div class="top">
-    <div class="title-group">
-      <span class="title">Audience growth</span>
+<figure class="chart-panel" aria-labelledby="hero-chart-title" data-range={DEFAULT_RANGE} data-channel="wa">
+  <div class="stats">
+    <div class="stats-top">
+      <span class="title" id="hero-chart-title">Audience growth</span>
+      <span class="total" data-total>{fmt(initial.totals[last])}</span>
+      <span class="unit" data-unit>contacts today</span>
+    </div>
+    <div class="stats-bottom">
+      <span class="delta" data-delta>{initial.delta}</span>
       <a class="case-link" href="/work/mailchimp-audience-analytics/" data-goatcounter-click="hero-chart-case-study">
         Case study →
       </a>
     </div>
-    <div class="seg" role="group" aria-label="Timeframe">
-      <button type="button" data-range="7d" aria-pressed="false">7d</button>
-      <button type="button" data-range="30d" aria-pressed="true">30d</button>
-      <button type="button" data-range="90d" aria-pressed="false">90d</button>
+  </div>
+
+  <div class="plot">
+    <div class="plot-area" data-plot>
+      <svg class="chart" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero-chart-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color: var(--color-accent)" stop-opacity="0.14" data-stop></stop>
+            <stop offset="100%" style="stop-color: var(--color-accent)" stop-opacity="0" data-stop></stop>
+          </linearGradient>
+        </defs>
+        <line class="grid" x1="0" y1="2" x2={VB_W} y2="2"></line>
+        <line class="grid" x1="0" y1="36" x2={VB_W} y2="36"></line>
+        <line class="grid baseline" x1="0" y1={BASE_Y} x2={VB_W} y2={BASE_Y}></line>
+        <path data-area fill="url(#hero-chart-fill)" d={areaPath(DEFAULT_RANGE, 'wa')}></path>
+        <path class="line line-email" data-line="email" d={initial.paths.email}></path>
+        <path class="line line-sms" data-line="sms" d={initial.paths.sms}></path>
+        <path class="line line-wa is-active" data-line="wa" d={initial.paths.wa}></path>
+      </svg>
+
+      <div class="cross" data-cross aria-hidden="true"></div>
+      {CHANNELS.map((k) => <span class:list={['dot', `dot-${k}`, { 'is-active': k === 'wa' }]} data-dot={k} aria-hidden="true" />)}
+      <div class="tip" data-tip aria-hidden="true">
+        <div class="tip-date" data-tip-date>Today, {initial.dates[last]}</div>
+        {
+          CHANNELS.map((k) => (
+            <div class="tip-row">
+              <span class="tip-name">
+                <i class={`swatch swatch-${k}`} />
+                {NAMES[k]}
+              </span>
+              <span class="tip-val" data-tip-val={k}>
+                {pct(initial.vals[k][last])}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="hit" data-hit tabindex="0" role="img" aria-label={pointLabel(initial, last)}></div>
     </div>
   </div>
 
-  <div class="headline">
-    <span class="total" data-chart-total>24,630</span>
-    <span class="delta" data-chart-delta>+4.2% vs. prior 30d</span>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Timeframe">
+      {
+        RANGES.map((r) => (
+          <button type="button" data-range-btn={r} aria-pressed={r === DEFAULT_RANGE ? 'true' : 'false'}>
+            {r}
+          </button>
+        ))
+      }
+    </div>
+    <div class="channels" role="group" aria-label="Highlight channel">
+      {
+        CHANNELS.map((k) => (
+          <button type="button" class="ch" data-ch={k} aria-pressed={k === 'wa' ? 'true' : 'false'}>
+            <span class="ch-name">
+              <i class={`swatch swatch-${k}`} aria-hidden="true" />
+              {NAMES[k]}
+            </span>
+            <span class="ch-val" data-ch-val={k}>
+              {pct(FINAL[DEFAULT_RANGE][k])}
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <figcaption class="sample-note">Illustrative sample data</figcaption>
   </div>
 
-  <svg class="chart" viewBox="0 0 360 72" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="hero-chart-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#2446c8" stop-opacity="0.14" />
-        <stop offset="100%" stop-color="#2446c8" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <line x1="0" y1="16" x2="360" y2="16" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
-    <line x1="0" y1="42" x2="360" y2="42" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 4" />
-    <line x1="0" y1="68" x2="360" y2="68" stroke="currentColor" stroke-opacity="0.12" />
-    <path
-      data-chart-area
-      fill="url(#hero-chart-fill)"
-      d="M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6 L 360 68 L 0 68 Z"
-    />
-    <path
-      data-chart-path="email"
-      fill="none"
-      stroke="#94a3b8"
-      stroke-width="1.6"
-      stroke-opacity="0.35"
-      stroke-linecap="round"
-      vector-effect="non-scaling-stroke"
-      d="M 0 62 C 80 58, 165 54, 245 50 C 300 47, 332 45, 360 42"
-    />
-    <path
-      data-chart-path="sms"
-      fill="none"
-      stroke="#111318"
-      stroke-width="1.6"
-      stroke-opacity="0.35"
-      stroke-linecap="round"
-      vector-effect="non-scaling-stroke"
-      d="M 0 63 C 80 56, 160 46, 245 36 C 300 30, 335 26, 360 23"
-    />
-    <path
-      data-chart-path="wa"
-      fill="none"
-      stroke="#2446c8"
-      stroke-width="2.6"
-      stroke-opacity="1"
-      stroke-linecap="round"
-      vector-effect="non-scaling-stroke"
-      d="M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6"
-    />
-  </svg>
-
-  <div class="channels" role="group" aria-label="Highlight channel">
-    <button type="button" class="ch" data-ch="wa" aria-pressed="true">
-      <span class="ch-name"><i class="swatch" style="background: var(--color-accent);" aria-hidden="true"></i>WhatsApp</span>
-      <span class="ch-val" data-ch-val="wa">+12.8%</span>
-    </button>
-    <button type="button" class="ch" data-ch="sms" aria-pressed="false">
-      <span class="ch-name"><i class="swatch" style="background: var(--color-ink);" aria-hidden="true"></i>SMS</span>
-      <span class="ch-val" data-ch-val="sms">+6.1%</span>
-    </button>
-    <button type="button" class="ch" data-ch="email" aria-pressed="false">
-      <span class="ch-name"><i class="swatch" style="background: #94a3b8;" aria-hidden="true"></i>Email</span>
-      <span class="ch-val" data-ch-val="email">+3.3%</span>
-    </button>
-  </div>
+  <script type="application/json" data-chart-data set:html={JSON.stringify(DATA)} />
 </figure>
 
 <style>
-  .chart-card {
-    width: 100%;
-    max-width: 480px;
-    margin: 0 0 0 auto;
-    padding: 16px 20px;
+  .chart-panel {
+    --plot-h: 176px;
+    --c-wa: var(--color-accent);
+    --c-sms: var(--color-ink);
+    --c-email: var(--color-chart-slate);
+    margin: 0;
+    padding: 24px 28px;
+    display: flex;
+    align-items: stretch;
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     box-shadow: 0 12px 28px -24px rgba(17, 19, 24, 0.22);
+  }
+
+  /* Left: what the number is */
+  .stats {
+    flex: 0 0 240px;
+    padding-right: 28px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 16px;
   }
 
-  .top {
+  .stats-top,
+  .stats-bottom {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
   }
 
-  .title-group {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
+  .stats-top {
+    gap: 8px;
+  }
+
+  .stats-bottom {
+    gap: 4px;
   }
 
   .title {
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     font-weight: 600;
+    line-height: 20px;
     color: var(--color-ink);
   }
 
+  .total {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .unit,
+  .delta,
   .case-link {
-    font-size: 0.8125rem;
+    font-size: var(--text-small);
     font-weight: 500;
+    line-height: 20px;
+  }
+
+  .unit {
+    color: var(--color-muted);
+  }
+
+  /* Rewritten on hover, so it stays on one line and never shifts the layout. */
+  .delta {
+    color: var(--color-success);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .case-link {
     color: var(--color-accent);
     text-decoration: none;
   }
@@ -137,13 +289,184 @@
     text-underline-offset: 3px;
   }
 
-  .seg {
+  /* Middle: the chart */
+  .plot {
+    flex: 999 1 480px;
+    min-width: 0;
+    padding-inline: 28px;
+    border-inline: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .plot-area {
+    position: relative;
+    height: var(--plot-h);
+    contain: layout;
+  }
+
+  .chart {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--color-ink);
+    stroke-opacity: 0.08;
+    stroke-dasharray: 3 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid.baseline {
+    stroke-opacity: 0.12;
+    stroke-dasharray: none;
+  }
+
+  .line {
+    fill: none;
+    stroke-width: 1.8;
+    stroke-opacity: 0.55;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .line.is-active {
+    stroke-width: 2.8;
+    stroke-opacity: 1;
+  }
+
+  .line-wa {
+    stroke: var(--c-wa);
+  }
+
+  .line-sms {
+    stroke: var(--c-sms);
+  }
+
+  .line-email {
+    stroke: var(--c-email);
+    stroke-dasharray: 4 3;
+  }
+
+  /* Hover layer. Positioned with transforms only, so moving it never triggers layout. */
+  .cross,
+  .dot,
+  .tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .chart-panel:not([data-ready]) :is(.cross, .dot, .tip) {
+    visibility: hidden;
+  }
+
+  .cross {
+    height: 100%;
+    border-left: 1px dashed rgba(17, 19, 24, 0.28);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+
+  .dot.is-active {
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+  }
+
+  .dot-wa {
+    background: var(--c-wa);
+  }
+
+  .dot-sms {
+    background: var(--c-sms);
+  }
+
+  .dot-email {
+    background: var(--c-email);
+  }
+
+  .tip {
+    width: 176px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 24px -14px rgba(17, 19, 24, 0.35);
+  }
+
+  .tip-date {
+    margin-bottom: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 18px;
+    color: var(--color-ink);
+  }
+
+  .tip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 0.8125rem;
+    line-height: 20px;
+  }
+
+  .tip-name {
     display: inline-flex;
-    padding: 2px;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-muted);
+  }
+
+  .tip-val {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .hit {
+    position: absolute;
+    inset: -6px 0;
+    border-radius: 8px;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .hit:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  /* Right: controls */
+  .controls {
+    flex: 1 1 240px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .seg {
+    align-self: flex-start;
+    display: inline-flex;
+    padding: 3px;
     border-radius: var(--radius-pill);
     background: var(--color-bg);
     border: 1px solid var(--color-line);
-    flex-shrink: 0;
   }
 
   .seg button {
@@ -152,13 +475,16 @@
     background: transparent;
     color: var(--color-muted);
     font-family: var(--font-body);
-    font-size: 0.8125rem;
+    font-size: var(--text-small);
     font-weight: 500;
-    padding: 3px 10px;
+    min-height: 32px;
+    padding: 5px 14px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-variant-numeric: tabular-nums;
-    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .seg button:hover {
@@ -170,43 +496,10 @@
     color: var(--color-bg);
   }
 
-  .headline {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .total {
-    font-family: var(--font-display);
-    font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    color: var(--color-ink);
-  }
-
-  .delta {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-success);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .chart {
-    width: 100%;
-    height: 66px;
-    display: block;
-    overflow: visible;
-  }
-
   .channels {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .ch {
@@ -215,14 +508,15 @@
     background: transparent;
     font-family: var(--font-body);
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 12px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
     cursor: pointer;
-    padding: 5px 7px;
-    margin: -4px;
-    border-radius: 8px;
-    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .ch:hover,
@@ -233,40 +527,127 @@
   .ch-name {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.8125rem;
+    gap: 8px;
+    font-size: var(--text-small);
+    line-height: 20px;
     color: var(--color-muted);
   }
 
-  .swatch {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
   .ch-val {
-    font-size: 0.8125rem;
+    font-size: var(--text-small);
+    line-height: 20px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-ink);
   }
 
-  @media (max-width: 1023px) {
-    .chart-card {
-      margin-left: 0;
-      max-width: none;
+  .swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tip .swatch {
+    width: 7px;
+    height: 7px;
+  }
+
+  .swatch-wa {
+    background: var(--c-wa);
+  }
+
+  .swatch-sms {
+    background: var(--c-sms);
+  }
+
+  .swatch-email {
+    background: var(--c-email);
+  }
+
+  .sample-note {
+    padding-left: 12px;
+    font-size: 0.8125rem;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
+  @media (pointer: coarse) {
+    .seg button,
+    .ch {
+      min-height: 44px;
     }
   }
 
-  @media (max-width: 480px) {
+  /* Narrow screens: stack the three columns, the chart running full width. */
+  @media (max-width: 899px) {
+    .chart-panel {
+      --plot-h: 160px;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .stats {
+      flex: none;
+      padding-right: 0;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .stats-bottom {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .plot {
+      flex: none;
+      padding-inline: 0;
+      border-inline: 0;
+    }
+
+    .controls {
+      flex: none;
+      padding-left: 0;
+    }
+
     .channels {
-      grid-template-columns: 1fr;
-      gap: 4px;
+      flex-direction: row;
+      flex-wrap: wrap;
     }
 
     .ch {
-      margin: 0;
+      width: auto;
+      flex: 1 1 auto;
+    }
+  }
+
+  /* Phones: the pinned "today" card would cover half the plot, so it only shows
+     while someone is touching or focusing the chart. The guide and dots stay. */
+  @media (max-width: 599px) {
+    .chart-panel[data-pinned] .tip {
+      visibility: hidden;
+    }
+
+    .total {
+      font-size: 2.5rem;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .stats-bottom {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .channels {
+      flex-direction: column;
+    }
+
+    .ch {
+      width: 100%;
     }
   }
 </style>
@@ -274,96 +655,203 @@
 <script>
   type RangeKey = '7d' | '30d' | '90d';
   type ChannelKey = 'wa' | 'sms' | 'email';
-
-  const DATA: Record<
-    RangeKey,
-    { total: string; delta: string; vals: Record<ChannelKey, string>; paths: Record<ChannelKey, string> }
-  > = {
-    '7d': {
-      total: '24,630',
-      delta: '+1.4% vs. prior 7d',
-      vals: { wa: '+4.9%', sms: '+2.2%', email: '+0.9%' },
-      paths: {
-        email: 'M 0 60 C 70 58, 160 56, 240 54 C 295 53, 330 51, 360 49',
-        sms: 'M 0 61 C 75 56, 155 49, 240 43 C 295 39, 330 35, 360 32',
-        wa: 'M 0 62 C 70 54, 150 40, 235 30 C 295 23, 330 18, 360 13',
-      },
-    },
-    '30d': {
-      total: '24,630',
-      delta: '+4.2% vs. prior 30d',
-      vals: { wa: '+12.8%', sms: '+6.1%', email: '+3.3%' },
-      paths: {
-        email: 'M 0 62 C 80 58, 165 54, 245 50 C 300 47, 332 45, 360 42',
-        sms: 'M 0 63 C 80 56, 160 46, 245 36 C 300 30, 335 26, 360 23',
-        wa: 'M 0 64 C 75 56, 155 36, 240 22 C 295 14, 332 9, 360 6',
-      },
-    },
-    '90d': {
-      total: '24,630',
-      delta: '+11.6% vs. prior 90d',
-      vals: { wa: '+34.2%', sms: '+15.4%', email: '+7.8%' },
-      paths: {
-        email: 'M 0 63 C 90 58, 175 49, 255 42 C 305 38, 335 35, 360 32',
-        sms: 'M 0 64 C 85 54, 165 40, 250 29 C 300 22, 335 18, 360 15',
-        wa: 'M 0 66 C 70 58, 145 36, 225 17 C 285 8, 328 5, 360 3',
-      },
-    },
+  type Series = {
+    dates: string[];
+    vals: Record<ChannelKey, number[]>;
+    ys: Record<ChannelKey, number[]>;
+    paths: Record<ChannelKey, string>;
+    totals: number[];
+    delta: string;
   };
 
-  document.querySelectorAll<HTMLElement>('.chart-card').forEach((card) => {
-    let range: RangeKey = '30d';
-    let channel: ChannelKey = 'wa';
+  const CHANNELS: ChannelKey[] = ['wa', 'sms', 'email'];
+  const NAMES: Record<ChannelKey, string> = { wa: 'WhatsApp', sms: 'SMS', email: 'Email' };
+  const COLOR_TOKEN: Record<ChannelKey, string> = {
+    wa: 'var(--color-accent)',
+    sms: 'var(--color-ink)',
+    email: 'var(--color-chart-slate)',
+  };
+  const VB_H = 72;
+  const BASE_Y = 70;
+  const GAP = 14;
+  const pct = (v: number) => `+${v.toFixed(1)}%`;
+  const fmt = (v: number) => v.toLocaleString('en-US');
+  const pctOf = (part: number, base: number) => `${((part / base) * 100).toFixed(1)}%`;
 
-    const totalEl = card.querySelector<HTMLElement>('[data-chart-total]');
-    const deltaEl = card.querySelector<HTMLElement>('[data-chart-delta]');
-    const areaEl = card.querySelector<SVGPathElement>('[data-chart-area]');
-    const rangeBtns = card.querySelectorAll<HTMLButtonElement>('[data-range]');
-    const chBtns = card.querySelectorAll<HTMLButtonElement>('[data-ch]');
+  document.querySelectorAll<HTMLElement>('.chart-panel').forEach((panel) => {
+    const dataEl = panel.querySelector<HTMLScriptElement>('[data-chart-data]');
+    const plot = panel.querySelector<HTMLElement>('[data-plot]');
+    const hit = panel.querySelector<HTMLElement>('[data-hit]');
+    const cross = panel.querySelector<HTMLElement>('[data-cross]');
+    const tip = panel.querySelector<HTMLElement>('[data-tip]');
+    const tipDate = panel.querySelector<HTMLElement>('[data-tip-date]');
+    const area = panel.querySelector<SVGPathElement>('[data-area]');
+    if (!dataEl || !plot || !hit || !cross || !tip || !tipDate || !area) return;
 
-    const render = () => {
-      const d = DATA[range];
-      if (totalEl) totalEl.textContent = d.total;
-      if (deltaEl) deltaEl.textContent = d.delta;
+    const DATA = JSON.parse(dataEl.textContent ?? '{}') as Record<RangeKey, Series>;
+    const q = <T extends Element>(sel: string) => panel.querySelector<T>(sel);
+    const lines = Object.fromEntries(CHANNELS.map((k) => [k, q<SVGPathElement>(`[data-line="${k}"]`)]));
+    const dots = Object.fromEntries(CHANNELS.map((k) => [k, q<HTMLElement>(`[data-dot="${k}"]`)]));
+    const tipVals = Object.fromEntries(CHANNELS.map((k) => [k, q<HTMLElement>(`[data-tip-val="${k}"]`)]));
+    const chVals = Object.fromEntries(CHANNELS.map((k) => [k, q<HTMLElement>(`[data-ch-val="${k}"]`)]));
+    const stops = panel.querySelectorAll<SVGStopElement>('[data-stop]');
+    const totalEl = q<HTMLElement>('[data-total]');
+    const deltaEl = q<HTMLElement>('[data-delta]');
+    const unitEl = q<HTMLElement>('[data-unit]');
+    const rangeBtns = panel.querySelectorAll<HTMLButtonElement>('[data-range-btn]');
+    const chBtns = panel.querySelectorAll<HTMLButtonElement>('[data-ch]');
 
-      (['wa', 'sms', 'email'] as ChannelKey[]).forEach((k) => {
-        const valEl = card.querySelector<HTMLElement>(`[data-ch-val="${k}"]`);
-        if (valEl) valEl.textContent = d.vals[k];
+    let range = (panel.dataset.range as RangeKey) || '30d';
+    let channel = (panel.dataset.channel as ChannelKey) || 'wa';
+    let hover: number | null = null; // null = pinned to the latest day
+    let shown = -1;
+    let w = 0;
+    let h = 0;
+    let tipW = 0;
+    let tipH = 0;
+    let left = 0;
+    let pendingX = 0;
+    let frame = 0;
 
-        const pathEl = card.querySelector<SVGPathElement>(`[data-chart-path="${k}"]`);
-        if (pathEl) {
-          pathEl.setAttribute('d', d.paths[k]);
-          pathEl.setAttribute('stroke-opacity', k === channel ? '1' : '0.35');
-          pathEl.setAttribute('stroke-width', k === channel ? '2.6' : '1.6');
-        }
+    const lastIndex = () => DATA[range].dates.length - 1;
+
+    // Moves the guide, dots and tooltip. Writes transforms only; sizes come from the
+    // ResizeObserver, so nothing here forces a layout.
+    const place = (force = false) => {
+      const s = DATA[range];
+      const last = lastIndex();
+      const i = hover ?? last;
+      if (!w || (!force && i === shown)) return;
+      shown = i;
+      panel.toggleAttribute('data-pinned', hover === null);
+
+      // Headline follows the day: total contacts then, and the change since the range began.
+      const total = s.totals[i];
+      const gained = total - s.totals[0];
+      if (totalEl) totalEl.textContent = fmt(total);
+      if (unitEl) unitEl.textContent = i === last ? 'contacts today' : `contacts on ${s.dates[i]}`;
+      if (deltaEl) {
+        deltaEl.textContent =
+          i === last ? s.delta : i === 0 ? `Start of the ${range} range` : `+${fmt(gained)} (+${pctOf(gained, s.totals[0])}) since ${s.dates[0]}`;
+      }
+
+      const x = (i / last) * w;
+      cross.style.transform = `translate3d(${x}px, 0, 0)`;
+      CHANNELS.forEach((k) => {
+        const y = (s.ys[k][i] / VB_H) * h;
+        dots[k]?.style.setProperty('transform', `translate3d(${x}px, ${y}px, 0)`);
+        if (tipVals[k]) tipVals[k]!.textContent = pct(s.vals[k][i]);
       });
 
-      if (areaEl) areaEl.setAttribute('d', `${d.paths[channel]} L 360 68 L 0 68 Z`);
-
-      rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === range)));
-      chBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === channel)));
+      // Left half: tooltip above-right of the guide, in the empty corner.
+      // Right half: below-left, so it stays inside the plot.
+      const right = x > w * 0.55;
+      const tx = right ? x - tipW - GAP : x + GAP;
+      const ty = right ? h - tipH - 4 : 4;
+      tip.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      tipDate.textContent = i === last ? `Today, ${s.dates[i]}` : s.dates[i];
+      hit.setAttribute(
+        'aria-label',
+        `${fmt(s.totals[i])} contacts on ${s.dates[i]}. Growth by channel: ${CHANNELS.map((k) => `${NAMES[k]} ${pct(s.vals[k][i])}`).join(', ')}. Use the arrow keys to move between days.`,
+      );
     };
 
-    rangeBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        const next = b.dataset.range as RangeKey | undefined;
-        if (next && next in DATA) {
-          range = next;
-          render();
-        }
+    const render = () => {
+      const s = DATA[range];
+      const last = lastIndex();
+      CHANNELS.forEach((k) => {
+        lines[k]?.setAttribute('d', s.paths[k]);
+        lines[k]?.classList.toggle('is-active', k === channel);
+        dots[k]?.classList.toggle('is-active', k === channel);
+        if (chVals[k]) chVals[k]!.textContent = pct(s.vals[k][last]);
       });
-    });
+      area.setAttribute('d', `${s.paths[channel]} L 360 ${BASE_Y} L 0 ${BASE_Y} Z`);
+      stops.forEach((stop) => stop.style.setProperty('stop-color', COLOR_TOKEN[channel]));
+      rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rangeBtn === range)));
+      chBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === channel)));
+      place(true);
+    };
 
-    chBtns.forEach((b) => {
-      b.addEventListener('click', () => {
-        const next = b.dataset.ch as ChannelKey | undefined;
-        if (next) {
-          channel = next;
-          render();
-        }
-      });
-    });
-
+    // Measure once up front (the observer can be late, e.g. in a background tab), then keep in sync.
+    const rect = plot.getBoundingClientRect();
+    w = rect.width;
+    h = rect.height;
+    tipW = tip.offsetWidth;
+    tipH = tip.offsetHeight;
     render();
+    panel.dataset.ready = '';
+
+    new ResizeObserver(([entry]) => {
+      w = entry.contentRect.width;
+      h = entry.contentRect.height;
+      tipW = tip.offsetWidth;
+      tipH = tip.offsetHeight;
+      place(true);
+      panel.dataset.ready = '';
+    }).observe(plot);
+
+    // Pointer: one cached rect per hover, and at most one update per frame.
+    const indexAt = (clientX: number) => {
+      const last = lastIndex();
+      return Math.min(last, Math.max(0, Math.round(((clientX - left) / w) * last)));
+    };
+    const queue = (clientX: number) => {
+      pendingX = clientX;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        hover = indexAt(pendingX);
+        place();
+      });
+    };
+
+    hit.addEventListener('pointerenter', () => {
+      left = hit.getBoundingClientRect().left;
+    });
+    hit.addEventListener('pointerdown', (e) => {
+      left = hit.getBoundingClientRect().left;
+      queue(e.clientX);
+    });
+    hit.addEventListener('pointermove', (e) => queue(e.clientX), { passive: true });
+    hit.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return; // keep the tapped day until the next tap or blur
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      hover = null;
+      place();
+    });
+
+    hit.addEventListener('keydown', (e) => {
+      const last = lastIndex();
+      const cur = hover ?? last;
+      const next = ({ ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: last } as Record<string, number>)[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      hover = Math.min(last, Math.max(0, next));
+      place();
+    });
+    hit.addEventListener('blur', () => {
+      hover = null;
+      place();
+    });
+
+    rangeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const next = b.dataset.rangeBtn as RangeKey;
+        if (!(next in DATA) || next === range) return;
+        range = next;
+        hover = null;
+        render();
+      }),
+    );
+
+    chBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const next = b.dataset.ch as ChannelKey;
+        if (!next || next === channel) return;
+        channel = next;
+        render();
+      }),
+    );
   });
 </script>

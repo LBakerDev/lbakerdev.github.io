@@ -30,7 +30,10 @@ const work = defineCollection({
       // Optional until you add screenshots to src/assets/work/
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      cardCover: image().optional(),
+      cardCoverAlt: z.string().optional(),
       coverCaption: z.string().optional(),
+      customCover: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });

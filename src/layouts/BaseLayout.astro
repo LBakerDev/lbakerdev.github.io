@@ -5,8 +5,10 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter-tight/500.css';
 import '@fontsource/inter-tight/600.css';
+import '@fontsource/inter-tight/700.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import Contact from '../components/Contact.astro';
 import { site } from '../data/site';
 
 /** The preview image when the page is shared (LinkedIn, Slack, iMessage…). */
@@ -24,9 +26,11 @@ interface Props {
   image?: ShareImage;
   /** 'article' for case studies; 'website' for everything else. */
   type?: 'website' | 'article';
+  /** Render the top-level contact footer after <main>. Disable on 404. */
+  showFooter?: boolean;
 }
 
-const { title, description = site.description, type = 'website' } = Astro.props;
+const { title, description = site.description, type = 'website', showFooter = true } = Astro.props;
 const image: ShareImage = Astro.props.image ?? {
   src: '/og-image.png',
   width: 1200,
@@ -34,7 +38,7 @@ const image: ShareImage = Astro.props.image ?? {
   alt: `${site.name}, ${site.role}`,
 };
 const imageUrl = new URL(image.src, Astro.site);
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -71,5 +75,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
+    {showFooter && <Contact />}
   </body>
 </html>

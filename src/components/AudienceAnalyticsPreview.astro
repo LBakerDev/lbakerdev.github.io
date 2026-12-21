@@ -2,7 +2,7 @@
 /**
  * Interactive Cool Alabaster + Cobalt recreation of Mailchimp Audience Analytics
  * using sample data. Renders the 30-day state server-side so it works before
- * hydration or without JavaScript, and adapts cleanly down to 390px mobile.
+ * hydration or without JavaScript, and keeps every label >= 13px down to 390px mobile.
  */
 ---
 
@@ -14,7 +14,7 @@
   <div class="aa-top">
     <div class="aa-heading">
       <span class="aa-title">Audience analytics</span>
-      <span class="aa-sub" data-aa-sub>
+      <span class="aa-sub" data-aa-sub aria-live="polite">
         Your audience grew <strong>+4.2%</strong> over the last 30 days. WhatsApp is growing fastest.
       </span>
     </div>
@@ -35,27 +35,30 @@
         </div>
       </div>
 
-      <div class="aa-rows" role="group" aria-label="Channel breakdown">
-        <button type="button" class="aa-row" data-aa-ch="email" aria-pressed="false">
-          <span class="aa-row-name"><i class="aa-swatch" style="background: #94a3b8;" aria-hidden="true"></i>Email</span>
-          <span class="aa-row-count" data-aa-count="email">18,240</span>
-          <span class="aa-row-pct" data-aa-pct="email">+3.3%</span>
-        </button>
-        <button type="button" class="aa-row" data-aa-ch="sms" aria-pressed="false">
-          <span class="aa-row-name"><i class="aa-swatch" style="background: var(--color-ink);" aria-hidden="true"></i>SMS</span>
-          <span class="aa-row-count" data-aa-count="sms">4,310</span>
-          <span class="aa-row-pct" data-aa-pct="sms">+6.1%</span>
-        </button>
-        <button type="button" class="aa-row" data-aa-ch="wa" aria-pressed="true">
-          <span class="aa-row-name"><i class="aa-swatch" style="background: var(--color-accent);" aria-hidden="true"></i>WhatsApp</span>
-          <span class="aa-row-count" data-aa-count="wa">1,120</span>
-          <span class="aa-row-pct" data-aa-pct="wa">+12.8%</span>
-        </button>
-        <button type="button" class="aa-row aa-unsub" data-aa-ch="unsub" aria-pressed="false">
-          <span class="aa-row-name"><i class="aa-swatch" style="background: #cbd5e1;" aria-hidden="true"></i>Unsubscribed</span>
+      <div class="aa-rows-wrap">
+        <div class="aa-rows" role="group" aria-label="Subscribed channels">
+          <button type="button" class="aa-row" data-aa-ch="email" aria-pressed="false">
+            <span class="aa-row-name"><i class="aa-swatch aa-sw-email" aria-hidden="true"></i>Email</span>
+            <span class="aa-row-count" data-aa-count="email">18,240</span>
+            <span class="aa-row-pct" data-aa-pct="email">+3.3%</span>
+          </button>
+          <button type="button" class="aa-row" data-aa-ch="sms" aria-pressed="false">
+            <span class="aa-row-name"><i class="aa-swatch aa-sw-sms" aria-hidden="true"></i>SMS</span>
+            <span class="aa-row-count" data-aa-count="sms">4,310</span>
+            <span class="aa-row-pct" data-aa-pct="sms">+6.1%</span>
+          </button>
+          <button type="button" class="aa-row" data-aa-ch="wa" aria-pressed="true">
+            <span class="aa-row-name"><i class="aa-swatch aa-sw-wa" aria-hidden="true"></i>WhatsApp</span>
+            <span class="aa-row-count" data-aa-count="wa">1,120</span>
+            <span class="aa-row-pct" data-aa-pct="wa">+12.8%</span>
+          </button>
+        </div>
+
+        <div class="aa-row aa-unsub">
+          <span class="aa-row-name"><i class="aa-swatch aa-sw-unsub" aria-hidden="true"></i>Unsubscribed</span>
           <span class="aa-row-count" data-aa-count="unsub">960</span>
           <span class="aa-row-pct neg" data-aa-pct="unsub">-1.8%</span>
-        </button>
+        </div>
       </div>
 
       <div class="aa-reconcile">18,240 + 4,310 + 1,120 + 960 = 24,630 total</div>
@@ -67,68 +70,86 @@
         <span class="aa-chart-sub">% change in subscribed contacts</span>
       </div>
 
-      <svg class="aa-svg" viewBox="0 0 560 220" aria-hidden="true">
-        <defs>
-          <linearGradient id="aa-cover-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2446c8" stop-opacity="0.13" />
-            <stop offset="100%" stop-color="#2446c8" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <line x1="36" y1="24" x2="462" y2="24" stroke="#e1e5ed" stroke-dasharray="3 4" />
-        <line x1="36" y1="82" x2="462" y2="82" stroke="#e1e5ed" stroke-dasharray="3 4" />
-        <line x1="36" y1="140" x2="462" y2="140" stroke="#e1e5ed" stroke-dasharray="3 4" />
-        <line x1="36" y1="196" x2="462" y2="196" stroke="#c8d0dd" />
+      <div class="aa-chart-grid">
+        <div class="aa-y-axis" aria-hidden="true">
+          <span style="top: 8%;" data-aa-y="0">+14%</span>
+          <span style="top: 36%;" data-aa-y="1">+7%</span>
+          <span style="top: 64%;" data-aa-y="2">+3%</span>
+          <span style="top: 93%;">0%</span>
+        </div>
 
-        <text x="28" y="28" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="0">+14%</text>
-        <text x="28" y="86" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="1">+7%</text>
-        <text x="28" y="144" text-anchor="end" font-size="11" fill="#64748b" data-aa-y="2">+3%</text>
-        <text x="28" y="200" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+        <div class="aa-svg-wrap">
+          <svg class="aa-svg" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="aa-cover-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop data-aa-stop offset="0%" stop-color="#2446c8" stop-opacity="0.14" />
+                <stop data-aa-stop offset="100%" stop-color="#2446c8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="16" x2="392" y2="16" stroke="#e1e5ed" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="72" x2="392" y2="72" stroke="#e1e5ed" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="128" x2="392" y2="128" stroke="#e1e5ed" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" />
+            <line x1="0" y1="186" x2="392" y2="186" stroke="#c8d0dd" vector-effect="non-scaling-stroke" />
 
-        <path
-          data-aa-area
-          fill="url(#aa-cover-fill)"
-          d="M 36 192 C 145 158, 285 82, 462 34 L 462 196 L 36 196 Z"
-        />
-        <path
-          data-aa-line="email"
-          fill="none"
-          stroke="#94a3b8"
-          stroke-width="1.75"
-          stroke-opacity="0.32"
-          stroke-linecap="round"
-          d="M 36 188 C 160 178, 300 162, 462 148"
-        />
-        <path
-          data-aa-line="sms"
-          fill="none"
-          stroke="#111318"
-          stroke-width="1.75"
-          stroke-opacity="0.32"
-          stroke-linecap="round"
-          d="M 36 190 C 155 168, 295 130, 462 102"
-        />
-        <path
-          data-aa-line="wa"
-          fill="none"
-          stroke="#2446c8"
-          stroke-width="3"
-          stroke-opacity="1"
-          stroke-linecap="round"
-          d="M 36 192 C 145 158, 285 82, 462 34"
-        />
+            <path
+              data-aa-area
+              fill="url(#aa-cover-fill)"
+              d="M 0 182 C 110 148, 240 72, 392 26 L 392 186 L 0 186 Z"
+            />
+            <path
+              data-aa-line="email"
+              fill="none"
+              stroke="#475569"
+              stroke-width="1.75"
+              stroke-opacity="0.38"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+              d="M 0 178 C 120 168, 250 152, 392 138"
+            />
+            <path
+              data-aa-line="sms"
+              fill="none"
+              stroke="#111318"
+              stroke-width="1.75"
+              stroke-opacity="0.38"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+              d="M 0 180 C 115 158, 245 120, 392 92"
+            />
+            <path
+              data-aa-line="wa"
+              fill="none"
+              stroke="#2446c8"
+              stroke-width="3"
+              stroke-opacity="1"
+              stroke-linecap="round"
+              vector-effect="non-scaling-stroke"
+              d="M 0 182 C 110 148, 240 72, 392 26"
+            />
+          </svg>
+          <span class="aa-dot aa-dot-email" data-aa-dot="email" style="top: 69%;" aria-hidden="true"></span>
+          <span class="aa-dot aa-dot-sms" data-aa-dot="sms" style="top: 46%;" aria-hidden="true"></span>
+          <span class="aa-dot aa-dot-wa is-active" data-aa-dot="wa" style="top: 13%;" aria-hidden="true"></span>
+        </div>
 
-        <circle data-aa-dot="email" cx="462" cy="148" r="3.5" fill="#94a3b8" fill-opacity="0.4" />
-        <circle data-aa-dot="sms" cx="462" cy="102" r="3.5" fill="#111318" fill-opacity="0.4" />
-        <circle data-aa-dot="wa" cx="462" cy="34" r="4.5" fill="#2446c8" fill-opacity="1" />
+        <div class="aa-end-labels" aria-hidden="true">
+          <span class="aa-end-lbl is-active" data-aa-lbl="wa" style="top: 13%;">
+            <i class="aa-swatch aa-sw-wa"></i>WhatsApp +12.8%
+          </span>
+          <span class="aa-end-lbl" data-aa-lbl="sms" style="top: 46%;">
+            <i class="aa-swatch aa-sw-sms"></i>SMS +6.1%
+          </span>
+          <span class="aa-end-lbl" data-aa-lbl="email" style="top: 69%;">
+            <i class="aa-swatch aa-sw-email"></i>Email +3.3%
+          </span>
+        </div>
 
-        <text data-aa-lbl="wa" x="472" y="38" font-size="12" font-weight="600" fill="#2446c8" opacity="1">WhatsApp +12.8%</text>
-        <text data-aa-lbl="sms" x="472" y="106" font-size="12" font-weight="500" fill="#111318" opacity="0.55">SMS +6.1%</text>
-        <text data-aa-lbl="email" x="472" y="152" font-size="12" font-weight="500" fill="#64748b" opacity="0.55">Email +3.3%</text>
-
-        <text data-aa-x="0" x="36" y="214" font-size="11" fill="#64748b">Day 1</text>
-        <text data-aa-x="1" x="249" y="214" text-anchor="middle" font-size="11" fill="#64748b">Day 15</text>
-        <text data-aa-x="2" x="462" y="214" text-anchor="end" font-size="11" fill="#64748b">Day 30</text>
-      </svg>
+        <div class="aa-x-axis" aria-hidden="true">
+          <span data-aa-x="0">Day 1</span>
+          <span data-aa-x="1">Day 15</span>
+          <span data-aa-x="2">Day 30</span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -138,7 +159,7 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
-    padding: clamp(18px, 2.8vw, 32px);
+    padding: clamp(16px, 2.8vw, 32px);
     box-shadow: 0 18px 40px -32px rgba(17, 19, 24, 0.22);
     display: flex;
     flex-direction: column;
@@ -197,20 +218,39 @@
     font-family: var(--font-body);
     font-size: 0.8125rem;
     font-weight: 500;
-    padding: 5px 12px;
+    padding: 6px 12px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     font-variant-numeric: tabular-nums;
-    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      background-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .aa-seg button:hover {
     color: var(--color-ink);
   }
 
+  .aa-seg button:active {
+    transform: scale(0.98);
+  }
+
   .aa-seg button[aria-pressed='true'] {
     background: var(--color-ink);
     color: var(--color-bg);
+  }
+
+  .aa-seg button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-pill);
+  }
+
+  @media (pointer: coarse) {
+    .aa-seg button {
+      min-height: 36px;
+      padding: 8px 14px;
+    }
   }
 
   .aa-body {
@@ -223,10 +263,6 @@
   @media (max-width: 900px) {
     .aa-body {
       grid-template-columns: 1fr;
-    }
-
-    .aa-row {
-      margin-inline: 0;
     }
   }
 
@@ -261,17 +297,23 @@
   }
 
   .aa-kpi-delta {
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     font-weight: 500;
     color: var(--color-success);
     font-variant-numeric: tabular-nums;
   }
 
-  .aa-rows {
+  .aa-rows-wrap {
     display: flex;
     flex-direction: column;
     border-top: 1px solid var(--color-line);
     padding-top: 8px;
+  }
+
+  .aa-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .aa-row {
@@ -286,29 +328,35 @@
     align-items: center;
     gap: 14px;
     padding: 9px 10px;
-    margin-inline: -10px;
     border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  .aa-row:hover,
-  .aa-row[aria-pressed='true'] {
+  button.aa-row:hover,
+  button.aa-row[aria-pressed='true'] {
     background: var(--color-bg);
+  }
+
+  button.aa-row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 10px;
   }
 
   .aa-row.aa-unsub {
     border-top: 1px dashed var(--color-line);
-    margin-top: 4px;
+    margin-top: 6px;
     padding-top: 11px;
-    border-radius: 0 0 10px 10px;
+    border-radius: 0;
+    cursor: default;
   }
 
   .aa-row-name {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     font-weight: 500;
     color: var(--color-ink);
   }
@@ -318,10 +366,27 @@
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .aa-sw-email {
+    background: var(--color-chart-slate, #475569);
+  }
+
+  .aa-sw-sms {
+    background: var(--color-ink);
+  }
+
+  .aa-sw-wa {
+    background: var(--color-accent);
+  }
+
+  .aa-sw-unsub {
+    background: var(--color-chart-unsub, #cbd5e1);
   }
 
   .aa-row-count {
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-ink);
@@ -350,11 +415,11 @@
   .aa-chart-panel {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     background: var(--color-bg);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
-    padding: 18px 20px 14px;
+    padding: 18px 20px 16px;
   }
 
   .aa-chart-head {
@@ -366,7 +431,7 @@
   }
 
   .aa-chart-title {
-    font-size: 0.9375rem;
+    font-size: var(--text-body);
     font-weight: 600;
     color: var(--color-ink);
   }
@@ -376,23 +441,176 @@
     color: var(--color-muted);
   }
 
+  .aa-chart-grid {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 138px;
+    grid-template-rows: 204px auto;
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: stretch;
+  }
+
+  .aa-y-axis {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aa-y-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  .aa-svg-wrap {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    min-width: 0;
+  }
+
   .aa-svg {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
     overflow: visible;
   }
 
-  .aa-svg text {
-    font-family: var(--font-body);
+  .aa-dot {
+    position: absolute;
+    left: 98%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.55;
+    pointer-events: none;
+    transition:
+      top var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .aa-dot.is-active {
+    width: 9px;
+    height: 9px;
+    opacity: 1;
+  }
+
+  .aa-dot-email {
+    background: var(--color-chart-slate, #475569);
+  }
+
+  .aa-dot-sms {
+    background: var(--color-ink);
+  }
+
+  .aa-dot-wa {
+    background: var(--color-accent);
+  }
+
+  .aa-end-labels {
+    grid-column: 3;
+    grid-row: 1;
+    position: relative;
+    font-size: 0.8125rem;
+    line-height: 1.2;
     font-variant-numeric: tabular-nums;
+  }
+
+  .aa-end-lbl {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition:
+      top var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .aa-end-lbl .aa-swatch {
+    display: none;
+  }
+
+  .aa-end-lbl.is-active {
+    font-weight: 600;
+  }
+
+  .aa-end-lbl[data-aa-lbl='wa'].is-active {
+    color: var(--color-accent);
+  }
+
+  .aa-end-lbl[data-aa-lbl='sms'].is-active {
+    color: var(--color-ink);
+  }
+
+  .aa-end-lbl[data-aa-lbl='email'].is-active {
+    color: var(--color-chart-slate, #475569);
+  }
+
+  .aa-x-axis {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 639px) {
+    .aa-chart-panel {
+      padding: 14px;
+    }
+
+    .aa-chart-grid {
+      grid-template-columns: 40px minmax(0, 1fr);
+      grid-template-rows: 168px auto auto;
+      column-gap: 8px;
+    }
+
+    .aa-end-labels {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .aa-end-lbl {
+      position: static;
+      transform: none;
+      top: auto !important;
+    }
+
+    .aa-end-lbl .aa-swatch {
+      display: inline-block;
+    }
   }
 </style>
 
 <script>
   type RangeKey = '7d' | '30d' | '90d';
-  type RowKey = 'email' | 'sms' | 'wa' | 'unsub';
-  type ChartKey = 'email' | 'sms' | 'wa';
+  type ChannelKey = 'email' | 'sms' | 'wa';
+  type RowKey = ChannelKey | 'unsub';
+
+  const CHANNEL_COLORS: Record<ChannelKey, string> = {
+    wa: '#2446c8',
+    sms: '#111318',
+    email: '#475569',
+  };
 
   const DATA: Record<
     RangeKey,
@@ -404,7 +622,7 @@
       pcts: Record<RowKey, string>;
       y: [string, string, string];
       x: [string, string, string];
-      paths: Record<ChartKey, { d: string; y: number }>;
+      paths: Record<ChannelKey, { d: string; y: number }>;
     }
   > = {
     '7d': {
@@ -416,9 +634,9 @@
       y: ['+6%', '+3%', '+1%'],
       x: ['Mon', 'Thu', 'Sun'],
       paths: {
-        email: { d: 'M 36 184 C 150 180, 290 172, 462 162', y: 162 },
-        sms: { d: 'M 36 186 C 150 172, 290 144, 462 118', y: 118 },
-        wa: { d: 'M 36 188 C 145 162, 285 98, 462 48', y: 48 },
+        email: { d: 'M 0 174 C 110 170, 240 162, 392 152', y: 152 },
+        sms: { d: 'M 0 176 C 110 162, 240 134, 392 108', y: 108 },
+        wa: { d: 'M 0 178 C 105 152, 235 88, 392 40', y: 40 },
       },
     },
     '30d': {
@@ -430,9 +648,9 @@
       y: ['+14%', '+7%', '+3%'],
       x: ['Day 1', 'Day 15', 'Day 30'],
       paths: {
-        email: { d: 'M 36 188 C 160 178, 300 162, 462 148', y: 148 },
-        sms: { d: 'M 36 190 C 155 168, 295 130, 462 102', y: 102 },
-        wa: { d: 'M 36 192 C 145 158, 285 82, 462 34', y: 34 },
+        email: { d: 'M 0 178 C 120 168, 250 152, 392 138', y: 138 },
+        sms: { d: 'M 0 180 C 115 158, 245 120, 392 92', y: 92 },
+        wa: { d: 'M 0 182 C 110 148, 240 72, 392 26', y: 26 },
       },
     },
     '90d': {
@@ -444,22 +662,23 @@
       y: ['+35%', '+18%', '+8%'],
       x: ['Month 1', 'Month 2', 'Month 3'],
       paths: {
-        email: { d: 'M 36 188 C 165 174, 305 154, 462 138', y: 138 },
-        sms: { d: 'M 36 190 C 160 160, 295 114, 462 92', y: 92 },
-        wa: { d: 'M 36 192 C 140 150, 270 64, 462 24', y: 24 },
+        email: { d: 'M 0 178 C 125 164, 255 144, 392 128', y: 128 },
+        sms: { d: 'M 0 180 C 120 150, 245 104, 392 82', y: 82 },
+        wa: { d: 'M 0 182 C 105 140, 225 56, 392 18', y: 18 },
       },
     },
   };
 
-  const LABELS: Record<ChartKey, string> = { wa: 'WhatsApp', sms: 'SMS', email: 'Email' };
+  const LABELS: Record<ChannelKey, string> = { wa: 'WhatsApp', sms: 'SMS', email: 'Email' };
 
   document.querySelectorAll<HTMLElement>('.aa-cover').forEach((root) => {
     let range: RangeKey = '30d';
-    let selectedRow: RowKey = 'wa';
+    let activeChannel: ChannelKey = 'wa';
 
     const subEl = root.querySelector<HTMLElement>('[data-aa-sub]');
     const deltaEl = root.querySelector<HTMLElement>('[data-aa-delta]');
     const areaEl = root.querySelector<SVGPathElement>('[data-aa-area]');
+    const stops = root.querySelectorAll<SVGStopElement>('[data-aa-stop]');
     const rangeBtns = root.querySelectorAll<HTMLButtonElement>('[data-aa-range]');
     const rowBtns = root.querySelectorAll<HTMLButtonElement>('[data-aa-ch]');
 
@@ -478,43 +697,51 @@
       });
 
       d.y.forEach((txt, i) => {
-        const el = root.querySelector<SVGTextElement>(`[data-aa-y="${i}"]`);
+        const el = root.querySelector<HTMLElement>(`[data-aa-y="${i}"]`);
         if (el) el.textContent = txt;
       });
       d.x.forEach((txt, i) => {
-        const el = root.querySelector<SVGTextElement>(`[data-aa-x="${i}"]`);
+        const el = root.querySelector<HTMLElement>(`[data-aa-x="${i}"]`);
         if (el) el.textContent = txt;
       });
 
-      const activeChart: ChartKey = selectedRow === 'unsub' ? 'wa' : selectedRow;
-      (['email', 'sms', 'wa'] as ChartKey[]).forEach((k) => {
+      (['email', 'sms', 'wa'] as ChannelKey[]).forEach((k) => {
         const line = root.querySelector<SVGPathElement>(`[data-aa-line="${k}"]`);
-        const dot = root.querySelector<SVGCircleElement>(`[data-aa-dot="${k}"]`);
-        const lbl = root.querySelector<SVGTextElement>(`[data-aa-lbl="${k}"]`);
-        const isActive = k === activeChart;
+        const dot = root.querySelector<HTMLElement>(`[data-aa-dot="${k}"]`);
+        const lbl = root.querySelector<HTMLElement>(`[data-aa-lbl="${k}"]`);
+        const isActive = k === activeChannel;
+        const topPct = `${(d.paths[k].y / 200) * 100}%`;
 
         if (line) {
           line.setAttribute('d', d.paths[k].d);
-          line.setAttribute('stroke-opacity', isActive ? '1' : '0.32');
+          line.setAttribute('stroke-opacity', isActive ? '1' : '0.38');
           line.setAttribute('stroke-width', isActive ? '3' : '1.75');
         }
         if (dot) {
-          dot.setAttribute('cy', String(d.paths[k].y));
-          dot.setAttribute('fill-opacity', isActive ? '1' : '0.4');
+          dot.style.top = topPct;
+          dot.classList.toggle('is-active', isActive);
         }
         if (lbl) {
-          lbl.setAttribute('y', String(d.paths[k].y + 4));
-          lbl.setAttribute('opacity', isActive ? '1' : '0.55');
-          lbl.textContent = `${LABELS[k]} ${d.pcts[k]}`;
+          lbl.style.top = topPct;
+          lbl.classList.toggle('is-active', isActive);
+          const swatch = lbl.querySelector('.aa-swatch');
+          const text = `${LABELS[k]} ${d.pcts[k]}`;
+          if (swatch) {
+            lbl.textContent = '';
+            lbl.append(swatch, text);
+          } else {
+            lbl.textContent = text;
+          }
         }
       });
 
       if (areaEl) {
-        areaEl.setAttribute('d', `${d.paths[activeChart].d} L 462 196 L 36 196 Z`);
+        areaEl.setAttribute('d', `${d.paths[activeChannel].d} L 392 186 L 0 186 Z`);
       }
+      stops.forEach((stop) => stop.setAttribute('stop-color', CHANNEL_COLORS[activeChannel]));
 
       rangeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aaRange === range)));
-      rowBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aaCh === selectedRow)));
+      rowBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.aaCh === activeChannel)));
     };
 
     rangeBtns.forEach((b) => {
@@ -529,9 +756,9 @@
 
     rowBtns.forEach((b) => {
       b.addEventListener('click', () => {
-        const next = b.dataset.aaCh as RowKey | undefined;
-        if (next) {
-          selectedRow = next;
+        const next = b.dataset.aaCh as ChannelKey | undefined;
+        if (next && next in LABELS) {
+          activeChannel = next;
           render();
         }
       });

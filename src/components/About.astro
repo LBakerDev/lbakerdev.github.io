@@ -1,28 +1,33 @@
 ---
+import SectionHeading from './SectionHeading.astro';
 // Same two-column grid as Experience and Toolkit: the label on the left,
 // the content on the right, so all three share one left edge for their content.
 ---
 
-<section id="about" class="section" aria-labelledby="about-title">
+<section id="about" class="section about" aria-labelledby="about-title">
   <div class="container split">
     <div class="aside">
-      <h2 id="about-title">About me</h2>
+      <SectionHeading id="about-title" title="About me" />
     </div>
     <div class="text">
-      <p class="statement">
+      <h3 class="statement">
         The best data products answer the question you were about to ask.
-      </p>
+      </h3>
       <p class="muted">
-        I came to engineering from finance and insurance, so I gravitate to products about money
-        and metrics: reporting at Mailchimp, internal tools for 30,000 people at Nationwide, and on
+        I came to engineering from finance and insurance, so I focus on products about money
+        and metrics: reporting at Mailchimp, internal tools for 30K+ people at Nationwide, and on
         my own time, <a href="/work/meridian/">Meridian</a> and <a href="/work/caldera/">Caldera</a>.
-        Next: a frontend role on an analytics, data or fintech team.
+        Next: a senior frontend role on an analytics, data or fintech team.
       </p>
     </div>
   </div>
 </section>
 
 <style>
+  .about {
+    background: var(--color-surface);
+  }
+
   /* Matches Experience.astro's .split and .aside. */
   .split {
     display: flex;
@@ -34,29 +39,24 @@
     flex-shrink: 0;
   }
 
-  h2 {
-    font-size: var(--text-h2);
-    line-height: 1.05;
-  }
-
   .text {
     flex-grow: 1;
-    max-width: 760px;
+    max-width: 65ch;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
   }
 
   .statement {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+    font-size: var(--text-h3);
     font-weight: 500;
     letter-spacing: -0.025em;
     line-height: 1.25;
   }
 
   .muted {
-    font-size: 1.0625rem;
+    font-size: var(--text-body);
     line-height: 1.65;
   }
 

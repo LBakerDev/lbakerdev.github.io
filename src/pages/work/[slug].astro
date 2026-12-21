@@ -23,7 +23,7 @@ const { Content } = await render(entry);
 ---
 
 {
-  entry.id === 'mailchimp-audience-analytics' ? (
+  entry.data.customCover ? (
     <CaseStudyLayout entry={entry} prev={prev} next={next}>
       <AudienceAnalyticsPreview slot="cover" />
       <Content />

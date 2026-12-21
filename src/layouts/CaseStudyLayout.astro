@@ -3,7 +3,6 @@ import type { CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from './BaseLayout.astro';
 import Metric from '../components/Metric.astro';
-import Contact from '../components/Contact.astro';
 
 interface Props {
   entry: CollectionEntry<'work'>;
@@ -14,6 +13,7 @@ interface Props {
 const { entry, prev, next } = Astro.props;
 const { title, company, year, role, summary, metrics, stack, cover, coverAlt, coverCaption, links } = entry.data;
 const hasCustomCover = Astro.slots.has('cover');
+const shortName = title.split(':')[0];
 
 // Shared links to a case study preview its own cover, not the site-wide image.
 // 1200 wide as JPEG: what LinkedIn and Slack expect, and small enough to load fast.
@@ -49,7 +49,14 @@ const shareImage = share
         (links.demo || links.repo) && (
           <div class="links">
             {links.demo && (
-              <a class="btn btn-primary" href={links.demo} data-goatcounter-click={`demo-${entry.id}`}>
+              <a
+                class="btn btn-primary"
+                href={links.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${shortName} live demo (opens in a new tab)`}
+                data-goatcounter-click={`demo-${entry.id}`}
+              >
                 Try the live demo ↗
               </a>
             )}
@@ -57,6 +64,9 @@ const shareImage = share
               <a
                 class={links.demo ? 'secondary-link' : 'btn btn-primary'}
                 href={links.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Read ${shortName} source code (opens in a new tab)`}
                 data-goatcounter-click={`repo-${entry.id}`}
               >
                 Read the code ↗
@@ -99,28 +109,23 @@ const shareImage = share
       (prev || next) && (
         <div class="container pager-wrap">
           <nav class="pager" aria-label="More case studies">
-            {prev ? (
-              <a class="pager-link" href={`/work/${prev.id}/`}>
+            {prev && (
+              <a class="pager-link pager-prev" href={`/work/${prev.id}/`}>
                 <span class="pager-dir">← Previous case study</span>
                 <span class="pager-title">{prev.data.title}</span>
               </a>
-            ) : (
-              <div aria-hidden="true" />
             )}
-            {next ? (
+            {next && (
               <a class="pager-link pager-next" href={`/work/${next.id}/`}>
                 <span class="pager-dir">Next case study →</span>
                 <span class="pager-title">{next.data.title}</span>
               </a>
-            ) : (
-              <div aria-hidden="true" />
             )}
           </nav>
         </div>
       )
     }
   </article>
-  <Contact />
 </BaseLayout>
 
 <style>
@@ -137,11 +142,15 @@ const shareImage = share
 
   .back {
     align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 0;
     font-size: var(--text-small);
     font-weight: 500;
     color: var(--color-muted);
     text-decoration: none;
-    transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .back:hover {
@@ -159,7 +168,7 @@ const shareImage = share
 
   .lead {
     max-width: 62ch;
-    font-size: var(--text-lead);
+    font-size: var(--text-body);
   }
 
   .meta-row {
@@ -179,7 +188,7 @@ const shareImage = share
 
   .metrics {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 24px 40px;
     max-width: 960px;
     padding-block: 20px;
@@ -199,17 +208,20 @@ const shareImage = share
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 20px;
+    gap: 16px 20px;
     margin-top: 4px;
   }
 
   .secondary-link {
-    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-body);
     font-weight: 500;
     color: var(--color-muted);
     text-decoration: none;
-    padding: 8px 4px;
-    transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    padding: 10px 6px;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .secondary-link:hover {
@@ -234,7 +246,7 @@ const shareImage = share
     margin-top: 12px;
     font-size: var(--text-small);
     color: var(--color-muted);
-    max-width: 72ch;
+    max-width: 65ch;
   }
 
   .prose {
@@ -246,18 +258,19 @@ const shareImage = share
   }
 
   .prose :global(h2) {
-    font-size: var(--text-h3-lg);
+    font-size: var(--text-h3-lg, var(--text-h3));
     line-height: 1.15;
     margin: 2.25em 0 0.65em;
   }
 
-  .prose :global(h2:first-child) {
+  .prose :global(h2:first-child),
+  .prose :global(blockquote:first-child) {
     margin-top: 0;
   }
 
   .prose :global(h3) {
     font-family: var(--font-body);
-    font-size: 1.0625rem;
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-ink);
@@ -312,9 +325,11 @@ const shareImage = share
   }
 
   .pager {
+    max-width: 65ch;
+    margin-inline: auto;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: 1fr;
+    gap: 20px;
     padding-top: 28px;
     border-top: 1px solid var(--color-line);
   }
@@ -328,16 +343,15 @@ const shareImage = share
     padding: 12px 14px;
     margin: -12px -14px;
     border-radius: var(--radius-md);
-    transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .pager-link:hover {
     background: var(--color-surface);
   }
 
-  .pager-next {
-    text-align: right;
-    align-items: flex-end;
+  .pager-link:active {
+    background: var(--color-placeholder);
   }
 
   .pager-dir {
@@ -347,25 +361,32 @@ const shareImage = share
 
   .pager-title {
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: var(--text-body);
     font-weight: 600;
     letter-spacing: -0.02em;
+    line-height: 1.25;
     color: var(--color-ink);
-    transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .pager-link:hover .pager-title {
     color: var(--color-accent);
   }
 
-  @media (max-width: 639px) {
+  @media (min-width: 640px) {
     .pager {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .pager-prev {
+      grid-column: 1;
     }
 
     .pager-next {
-      text-align: left;
-      align-items: flex-start;
+      grid-column: 2;
+      text-align: right;
+      align-items: flex-end;
     }
   }
 </style>

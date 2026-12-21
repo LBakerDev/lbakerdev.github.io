@@ -9,7 +9,9 @@ interface Props {
 }
 
 const { entry, variant = 'standard' } = Astro.props;
-const { title, company, year, summary, metrics, stack, cover, coverAlt, links } = entry.data;
+const { title, company, year, summary, metrics, stack, cover, coverAlt, cardCover, cardCoverAlt, links } = entry.data;
+const displayCover = cardCover ?? cover;
+const displayCoverAlt = cardCover ? cardCoverAlt ?? coverAlt ?? '' : coverAlt ?? '';
 const href = `/work/${entry.id}/`;
 const featured = variant === 'featured';
 // Short name for link labels: "Meridian" from "Meridian: goal-based investing…".
@@ -19,10 +21,10 @@ const shortName = title.split(':')[0];
 <article class:list={['card', variant]}>
   <div class="media">
     {
-      cover ? (
+      displayCover ? (
         <Image
-          src={cover}
-          alt={coverAlt ?? ''}
+          src={displayCover}
+          alt={displayCoverAlt}
           widths={featured ? [640, 960, 1280] : [480, 720, 960]}
           sizes={featured ? '(min-width: 960px) 55vw, 100vw' : '(min-width: 768px) 45vw, 100vw'}
           loading={featured ? 'eager' : 'lazy'}
@@ -31,22 +33,15 @@ const shortName = title.split(':')[0];
         <div class="placeholder">[Screenshot · 16:10]</div>
       )
     }
-    {
-      featured && links?.demo && (
-        <div class="live-layer">
-          <a class="live" href={links.demo} target="_blank" rel="noopener" aria-label={`${shortName} live demo (opens in a new tab)`} data-goatcounter-click={`demo-card-${entry.id}`}>
-            Live demo ↗
-          </a>
-        </div>
-      )
-    }
   </div>
 
   <div class="body">
-    <span class:list={['meta', { accent: entry.data.featured }]}>
-      {entry.data.featured && 'Featured · '}{company} · {year}
-    </span>
-    <h3><a href={href} data-goatcounter-click={`card-${entry.id}`}>{title}</a></h3>
+    <div class="heading">
+      <h3><a href={href} data-goatcounter-click={`card-${entry.id}`}>{title}</a></h3>
+      <p class="meta">
+        {company} · {year}
+      </p>
+    </div>
     <p class="muted">{summary}</p>
 
     {
@@ -61,9 +56,31 @@ const shortName = title.split(':')[0];
 
     <div class="footer">
       <span class="stack">{stack.join(' · ')}</span>
-      <a class="more" href={href} aria-hidden="true" tabindex="-1">
-        {featured ? 'Read the case study →' : 'Case study →'}
-      </a>
+      <div class="footer-links">
+        {
+          featured && links?.demo && (
+            <a
+              class="demo-link"
+              href={links.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${shortName} live demo (opens in a new tab)`}
+              data-goatcounter-click={`demo-card-${entry.id}`}
+            >
+              Live demo ↗
+            </a>
+          )
+        }
+        {
+          /* One primary action: with a live demo button, the card itself (via the title
+             link) is the way into the case study, so the extra text link is dropped. */
+          !(featured && links?.demo) && (
+            <a class="more" href={href} aria-hidden="true" tabindex="-1">
+              {featured ? 'Read the case study →' : 'Case study →'}
+            </a>
+          )
+        }
+      </div>
     </div>
   </div>
 </article>
@@ -78,10 +95,16 @@ const shortName = title.split(':')[0];
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
+    transition: border-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
+  .card:hover {
+    border-color: var(--color-line-strong);
+  }
 
-
+  .card:hover h3 a {
+    color: var(--color-accent);
+  }
 
   .media :global(img),
   .media .placeholder {
@@ -91,22 +114,27 @@ const shortName = title.split(':')[0];
     border-radius: var(--radius-md);
   }
 
+  .media :global(img) {
+    border: 1px solid var(--color-line);
+  }
+
   .body {
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
 
-  .meta {
-    font-family: var(--font-body);
-    font-size: var(--text-eyebrow);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-muted);
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .meta.accent {
-    color: var(--color-accent);
-    font-weight: 500;
+  .meta {
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
   }
 
   h3 {
@@ -118,6 +146,7 @@ const shortName = title.split(':')[0];
   h3 a {
     color: var(--color-ink);
     text-decoration: none;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   h3 a::after {
@@ -153,74 +182,76 @@ const shortName = title.split(':')[0];
     margin-top: auto;
   }
 
+  .featured .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
   .stack {
     font-family: var(--font-body);
-    font-size: 0.8125rem;
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
 
-  .more {
-    font-weight: 500;
-    white-space: nowrap;
+  .footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
   }
 
-  /* The live demo, as a pill on the cover. It sits above the card-wide link, so
-     it opens the demo rather than the case study.
-     A status badge in the cover's top margin (11.5% of the image's height),
-     lined up with the app window's right edge (5% in), well away from the
-     "Read the case study" link. It scales with the
-     image (cqi), so it fits the margin at any width. */
-  .media {
+  .demo-link {
     position: relative;
-  }
-
-  /* An invisible layer over the cover that the pill measures itself against.
-     Absolutely positioned, so the measuring can't change the card's layout. */
-  .live-layer {
-    position: absolute;
-    inset: 0;
     z-index: 1;
-    container-type: inline-size;
-    pointer-events: none;
-  }
-
-  .live {
-    position: absolute;
-    pointer-events: auto;
-    right: 5%;
-    top: 5.75%;
-    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
-    gap: 0.6em;
-    padding: 0.45em 1em;
-    border-radius: 999px;
-    background: rgba(17, 19, 24, 0.88);
-    color: #fff;
-    font-family: var(--font-body);
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: #ffffff;
+    font-size: var(--text-small);
     font-weight: 500;
-    font-size: clamp(11px, 2.2cqi, 13px);
     line-height: 1.2;
     text-decoration: none;
-    transition: background-color 0.15s ease;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  .live:hover {
-    background: #111;
+  .demo-link:hover {
+    background: var(--color-accent-hover);
+    color: #ffffff;
   }
 
-  .live:focus-visible {
+  .demo-link:active {
+    transform: scale(0.98);
+  }
+
+  .demo-link:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
-  /* On small covers, a smaller pill so it still fits the margin. */
-  @container (max-width: 400px) {
-    .live {
-      font-size: 10px;
-    }
+  .more {
+    font-size: var(--text-small);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
+  .featured .more {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .featured:hover .more {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 
   /* Featured: image left, text right on wide screens */
   .featured {
@@ -228,7 +259,7 @@ const shortName = title.split(':')[0];
   }
 
   .featured h3 {
-    font-size: var(--text-h3-lg);
+    font-size: var(--text-h3-lg, var(--text-h3));
     line-height: 1.1;
   }
 
@@ -241,9 +272,6 @@ const shortName = title.split(':')[0];
     .featured .media {
       flex: 1 1 0;
       min-width: 0;
-    }
-
-    .featured .media {
       align-self: center;
     }
 

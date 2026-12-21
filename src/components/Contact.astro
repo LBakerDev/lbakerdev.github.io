@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
   <div class="container inner">
     <div class="split">
       <div class="intro">
-        <h2 id="contact-title">Hiring for a frontend role? Let's talk.</h2>
+        <h2 id="contact-title">Hiring for a senior frontend role? Let's talk.</h2>
         <div class="direct-contact">
           <p class="or">Prefer email?</p>
           <div class="email-row">
@@ -73,6 +73,10 @@ const year = new Date().getFullYear();
     padding-block: clamp(64px, 9vw, 120px) 32px;
   }
 
+  .contact :focus-visible {
+    outline-color: var(--color-inverse-ink);
+  }
+
   .inner {
     display: flex;
     flex-direction: column;
@@ -101,12 +105,13 @@ const year = new Date().getFullYear();
 
   .email-link {
     color: var(--color-inverse-ink);
-    font-size: 1.25rem;
-    font-weight: 500;
+    font-size: var(--text-body);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-color: color-mix(in srgb, var(--color-inverse-ink) 40%, transparent);
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      text-decoration-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .email-link:hover {
@@ -118,14 +123,16 @@ const year = new Date().getFullYear();
     appearance: none;
     background: transparent;
     border: 0;
-    padding: 4px 0;
+    min-height: 36px;
+    padding: 8px 6px;
+    margin-inline: -6px;
     font: inherit;
     font-size: var(--text-small);
     color: var(--color-inverse-muted);
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
-    transition: color 0.15s ease;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .inline-copy:hover,
@@ -133,14 +140,23 @@ const year = new Date().getFullYear();
     color: var(--color-inverse-ink);
   }
 
+  .inline-copy:active {
+    opacity: 0.75;
+  }
+
   .resume-line {
-    font-size: 0.9375rem;
+    font-size: var(--text-small);
     color: var(--color-inverse-muted);
   }
 
   .resume-line a {
     color: var(--color-inverse-ink);
     text-underline-offset: 3px;
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .resume-line a:hover {
+    color: #fff;
   }
 
   .btn-light {
@@ -172,12 +188,11 @@ const year = new Date().getFullYear();
 
   .links a {
     color: var(--color-inverse-ink);
+    transition: color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  @media (max-width: 767px) {
-    .actions {
-      flex-direction: column;
-    }
+  .links a:hover {
+    color: #fff;
   }
 
   /* Wide screens: heading and direct contact on the left, the form on the
@@ -198,11 +213,6 @@ const year = new Date().getFullYear();
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: clamp(48px, 6vw, 96px);
       align-items: start;
-    }
-
-    /* The left column is half as wide, so the heading steps down a size to keep its shape. */
-    .split h2 {
-      font-size: min(var(--text-contact), 4.25rem);
     }
   }
 
@@ -238,12 +248,12 @@ const year = new Date().getFullYear();
   .field textarea {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid var(--color-inverse-line);
+    border: 1px solid var(--color-inverse-input-line, #5b6478);
     border-radius: var(--radius-md);
     background: transparent;
     color: var(--color-inverse-ink);
     font: inherit;
-    transition: border-color 0.15s ease;
+    transition: border-color var(--duration-fast, 160ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .field textarea {
@@ -259,7 +269,7 @@ const year = new Date().getFullYear();
   }
 
   .field [aria-invalid='true'] {
-    border-color: #f08a7e;
+    border-color: var(--color-status-error, #f08a7e);
   }
 
   .trap {
@@ -286,11 +296,11 @@ const year = new Date().getFullYear();
   }
 
   .status[data-tone='ok'] {
-    color: #6fdc9f;
+    color: var(--color-status-ok, #6fdc9f);
   }
 
   .status[data-tone='error'] {
-    color: #f08a7e;
+    color: var(--color-status-error, #f08a7e);
   }
 
   .or {

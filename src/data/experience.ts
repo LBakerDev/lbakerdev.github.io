@@ -14,7 +14,7 @@ export const experience: Role[] = [
     start: '2024',
     end: '2026',
     summary:
-      'Owned frontend for email, SMS and WhatsApp reporting on a platform with 2.4M monthly users. Cut SMS data delays from hours to minutes; led three engineers on WhatsApp reporting.',
+      'Owned frontend for email, SMS and WhatsApp reporting on a platform with 2.4M monthly users. Rebuilt SMS reporting views for near-real-time (<5 min) metrics; led 3 engineers on WhatsApp reporting.',
     caseStudy: '/work/mailchimp-audience-analytics/',
   },
   {
@@ -23,7 +23,7 @@ export const experience: Role[] = [
     start: '2021',
     end: '2024',
     summary:
-      'Led React and TypeScript builds of an enterprise search app and an employee hub for 30k+ employees, with Azure SSO.',
+      'Led React and TypeScript builds of an enterprise search app and an employee hub for 30K+ employees, with Azure SSO.',
   },
   {
     title: 'Senior Consultant',
@@ -38,14 +38,14 @@ export const experience: Role[] = [
 // Shown as one compact line under the main list. Full detail lives in the résumé.
 export const earlier = {
   years: '2018–2020',
-  text: 'Frontend engineer at Buckle (insurtech startup), LivePerson and Client Command: customer portals, real-time chat and D3.js reporting dashboards.',
+  text: 'Frontend engineer at Buckle (insurtech startup), LivePerson and Client Command: customer portals, real-time chat and D3.js visualizations.',
 };
 
 export const toolkit = [
-  { group: 'Core', items: ['TypeScript', 'React', 'GraphQL', 'D3.js & Highcharts', 'Node.js'] },
+  { group: 'Core', items: ['TypeScript', 'React', 'GraphQL', 'Highcharts & D3.js', 'Playwright & Jest'] },
   {
     group: 'Platform',
-    items: ['JWT / SSO (Azure)', 'Playwright', 'Storybook', 'CI/CD, Docker & AWS'],
+    items: ['JWT / Azure SSO', 'Storybook', 'CI/CD & Docker', 'Splunk & RUM'],
   },
   {
     group: 'Practice',

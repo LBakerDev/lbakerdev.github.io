@@ -10,15 +10,12 @@ metrics:
   - value: '8'
     label: 'surfaces specced for the first UI pass'
   - value: '5'
-    label: 'colors, each with exactly one meaning'
-  - value: '0'
-    label: 'trades placed without your approval'
-stack: ['React', 'TypeScript', 'Design systems']
+    label: 'colors, each with one semantic meaning'
+stack: ['Design systems', 'UI architecture', 'React (in progress)']
 cover: '../../assets/work/caldera-cover-v3.png'
 coverAlt: 'Caldera home screen: net worth in the header, a short serif greeting, three feed cards with one selected, and an action panel showing copy size, conviction, risk, a "Caldera Read: Watch first" note and a "Waiting for your approval" status. Sample data with fictional names and tickers.'
+coverCaption: 'Design and spec complete; React build in progress. All data, people, and tickers are fictional.'
 ---
-
-> **Status:** design and spec complete, React build in progress. All data, people and tickers are fictional.
 
 ## The problem
 
@@ -40,12 +37,12 @@ Caldera asks a simple question: what if one screen ranked your money and those o
 
 ## Decisions that matter
 
-- **One `Money` component for every figure.** Monospaced digits and one set of rounding rules, so numbers line up everywhere.
+- **One `Money` component spec for every figure.** Tabular digits and one set of rounding rules, so numbers line up everywhere.
 - **Five colors, one meaning each.** Green for gain, red for loss, blue for action, amber for "waiting on you," gray for everything else.
 - **Nothing executes without approval.** Copying a trade or moving cash always stops at "Waiting for your approval."
-- **AI wording is deterministic.** The same signal reads the same way all day, so the server and browser render identical text and nothing flickers.
+- **Deterministic AI wording rules.** The same signal is specced to render identical text across server and browser, with no flicker or drifting tone.
 
-## Delight, kept quiet
+## Quiet feedback states
 
 - The greeting reads the situation: "Quiet morning. One thing's waiting," or "Caught up. Nothing needs you right now."
 - Selecting a card lifts it slightly with a single blue edge pulse.

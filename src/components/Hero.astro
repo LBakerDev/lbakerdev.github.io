@@ -8,46 +8,44 @@ import HeroChart from './HeroChart.astro';
     Senior software engineer building <em>clear, fast</em> data products in React &amp; TypeScript.
   </h1>
 
-  <div class="row">
-    <div class="copy">
+  <div class="intro">
+    <div class="intro-row">
       <p class="lead">
-        I build the screens people use to make sense of their numbers, most recently email, SMS
-        and WhatsApp reporting at Mailchimp, a platform with 2.4 million monthly users.
+        I build screens that help people make sense of their numbers, most recently email, SMS
+        and WhatsApp reporting for Mailchimp's 2.4M monthly users.
       </p>
 
-      <div class="actions">
-        <a class="btn btn-primary" href="#work">
-          View selected work
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M3 8h10M9 4l4 4-4 4"></path>
-          </svg>
-        </a>
-        <a class="secondary-link" href={site.links.github} rel="me" data-goatcounter-click="github-hero">GitHub ↗</a>
-      </div>
-
-      <p class="previously">
-        <span class="label">Previously at</span>
-        {site.previously.map((name) => <span class="company">{name}</span>)}
-      </p>
+      <a class="btn btn-primary" href="#work">
+        View selected work
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"></path>
+        </svg>
+      </a>
     </div>
 
-    <HeroChart />
+    <p class="previously">
+      <span class="label">Previously at</span>
+      {site.previously.map((name) => <span class="company">{name}</span>)}
+    </p>
   </div>
+
+  <HeroChart />
 </section>
 
 <style>
-  /* Kept compact on purpose, so the selected work starts close to the first screen. */
+  /* Stacked hero: the headline gets the full width, and the interactive chart
+     runs full width underneath it as the page's one bold element. */
   .hero {
-    padding-block: clamp(40px, 5vw, 72px) clamp(40px, 4.5vw, 64px);
+    padding-block: clamp(40px, 5vw, 64px) clamp(40px, 4.5vw, 64px);
     display: flex;
     flex-direction: column;
-    gap: clamp(20px, 2.4vw, 32px);
+    gap: clamp(20px, 2.4vw, 28px);
   }
 
   h1 {
-    max-width: 1120px;
+    max-width: 1180px;
     font-size: var(--text-hero);
-    line-height: 1.05;
+    line-height: 1.02;
     letter-spacing: -0.035em;
   }
 
@@ -56,57 +54,27 @@ import HeroChart from './HeroChart.astro';
     color: var(--color-accent);
   }
 
-  /* Text and actions on the left; the interactive chart aligns flush on the right. */
-  .row {
-    display: grid;
-    gap: 32px;
-    align-items: stretch;
-  }
-
-  @media (min-width: 1024px) {
-    .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
-      gap: clamp(40px, 5vw, 80px);
-    }
-  }
-
-  .copy {
+  .intro {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: clamp(20px, 2.4vw, 28px);
-  }
-
-  .lead {
-    max-width: 640px;
-    font-size: var(--text-lead);
-    color: var(--color-muted);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 20px;
   }
 
-  /* Quiet secondary link beside the single primary CTA. */
-  .secondary-link {
-    font-size: 1rem;
-    font-weight: 500;
+  /* The button centres on the two-line intro rather than floating on its own. */
+  .intro-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 48px;
+  }
+
+  .lead {
+    max-width: 620px;
+    font-size: var(--text-body);
     color: var(--color-muted);
-    text-decoration: none;
-    padding: 8px 4px;
-    transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .secondary-link:hover {
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  /* "Previously at": plain typographic credibility row. */
   .previously {
     display: flex;
     flex-wrap: wrap;
@@ -121,11 +89,21 @@ import HeroChart from './HeroChart.astro';
     font-weight: 500;
   }
 
-  @media (max-width: 767px) {
-    .actions {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
+  .hero :global(.chart-panel) {
+    margin-top: clamp(4px, 1vw, 16px);
+  }
+
+  @media (max-width: 639px) {
+    .intro-row .btn {
+      width: 100%;
+    }
+
+    .previously {
+      gap: 6px 16px;
+    }
+
+    .previously .label {
+      flex-basis: 100%;
     }
   }
 </style>

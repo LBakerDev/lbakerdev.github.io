@@ -3,7 +3,7 @@ title: 'Mailchimp Audience Analytics'
 company: 'Intuit Mailchimp'
 year: '2024–2026'
 role: 'Software Engineer, Analytics Frontend'
-summary: 'Small businesses open Mailchimp with one question: is my audience growing? I built the reporting that answers it, across email, SMS and WhatsApp.'
+summary: "Owned multi-channel reporting across email, SMS, and WhatsApp for Mailchimp's 2.4M monthly users, leading 3 engineers on WhatsApp reporting."
 order: 1
 metrics:
   - value: '2.4M'
@@ -11,11 +11,14 @@ metrics:
   - value: '< 5 min'
     label: 'SMS reporting freshness on the rebuilt UI, down from hours'
   - value: '8'
-    label: 'reporting surfaces moved to GraphQL, leading 3 engineers'
+    label: 'reporting surfaces moved to GraphQL (5 leading 3 engineers)'
 stack: ['React', 'TypeScript', 'GraphQL', 'Highcharts']
 cover: '../../assets/work/audience-cover-v2.png'
 coverAlt: 'Recreation of an audience analytics page: a 7, 30 and 90 day selector, total contacts of 24,630 up 4.2% from the previous period, totals and growth by channel for email, SMS, WhatsApp and unsubscribed, and a chart comparing growth by channel, with WhatsApp growing fastest. Sample data.'
+cardCover: '../../assets/work/audience-cover-table.png'
+cardCoverAlt: 'Recreation of an audience analytics table for the last 30 days: 24,630 total contacts, up 993 (4.2%). Rows for Email 18,240 (74.1%, up 3.3%), SMS 4,310 (17.5%, up 6.1%), WhatsApp 1,120 (4.5%, up 12.8%, highlighted as fastest growing) and Unsubscribed 960 (3.9%, down 1.8%), with bars comparing each change and a check that the rows add up to the total. Sample data.'
 coverCaption: 'Interactive recreation with sample data. No internal screenshots, metrics, or code from Mailchimp are shown.'
+customCover: true
 ---
 
 ## The question behind the page
@@ -26,11 +29,11 @@ Two product constraints shaped every screen I worked on. One timeframe selector 
 
 ## Moving 8 reporting surfaces to GraphQL
 
-Across Mailchimp's reporting frontend, I helped move eight pages and components off legacy REST endpoints onto GraphQL. Instead of hand-writing separate payloads per view, the frontend builds declarative report-definition objects (filters, date ranges, and time buckets) and passes them through an internal GraphQL boundary library that returns aggregated time-series buckets. Each chart asks only for the metrics it renders, which keeps query shapes predictable when timeframe or audience filters change.
+Across Mailchimp's reporting frontend, I helped move 8 pages and components off legacy REST endpoints onto GraphQL. Instead of hand-writing separate payloads per view, the frontend builds declarative report-definition objects (filters, date ranges, and time buckets) and passes them through an internal GraphQL boundary library that returns aggregated time-series buckets. Each chart asks only for the metrics it renders, which keeps query shapes predictable when timeframe or audience filters change.
 
 ### Leading WhatsApp reporting
 
-I led three frontend engineers across four partner teams through Phase 1 and Phase 2 to ship five WhatsApp reporting surfaces on schedule. Beyond writing the React and TypeScript views, I wrote and prioritized the frontend user stories, broke delivery into shippable phases, and aligned query contracts with backend and design before implementation started.
+I led 3 frontend engineers across 4 partner teams through Phase 1 and Phase 2 to ship 5 WhatsApp reporting surfaces on schedule. Beyond writing the React and TypeScript views, I wrote and prioritized the frontend user stories, broke delivery into shippable phases, and aligned query contracts with backend and design before implementation started.
 
 ### Audience Dashboard and multi-backend charting
 
@@ -38,7 +41,7 @@ I built the Audience Dashboard from the ground up, covering layout, audience sel
 
 ## Near-real-time SMS reporting and homepage widgets
 
-When backend moved SMS reporting off a slower middleware path to a direct near-real-time endpoint, I rebuilt the frontend data transformation and recipient reporting table to consume the new payload cleanly. Customers went from waiting hours for send results to seeing delivery and engagement in under five minutes, early enough to catch an issue mid-campaign.
+When backend moved SMS reporting off a slower middleware path to a direct near-real-time endpoint, I rebuilt the frontend data transformation and recipient reporting table to consume the new payload cleanly. Customers went from waiting hours for send results to seeing delivery and engagement in under 5 minutes, early enough to catch an issue mid-campaign.
 
 With a partner team, I also built the Marketing Snapshot widget inside Intuit's App Fabric micro-frontend platform, serving 1.1M monthly users on Mailchimp's homepage. I wired shared CDP metric retrieval used across Marketing Snapshot, Audience, and Revenue views while keeping widget failures isolated from the host page.
 

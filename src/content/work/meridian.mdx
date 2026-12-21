@@ -20,6 +20,9 @@ links:
   repo: 'https://github.com/LBakerDev/meridian-dashboard'
 cover: '../../assets/work/meridian-cover.png'
 coverAlt: 'Meridian in dark mode: a total of $20,135 with a green "up $1,985, 10.9%" pill, a teal line chart of value pulling ahead of a dashed line of money put in, and goals below: a house deposit 36% of the way to $20,000 and on track for Oct 2028, and an emergency cushion with its bar full. Sample data.'
+cardCover: '../../assets/work/meridian-cover-drawer.png'
+cardCoverAlt: 'Meridian in dark mode with the new goal drawer open over the dimmed dashboard. Behind it: a $18,635 portfolio total, a line chart of value against money put in, and a goals list starting with House deposit. The drawer, step 3 of 3, sets a $250 monthly deposit toward a $20,000 emergency fund in Core Growth, projects reaching it around Jun 2032 with a note that returns are not guaranteed, and has a checked confirmation to take $250 from Chase ending 4821 on the 1st of each month. Sample data.'
+coverCaption: 'Sample portfolio data shown in dark mode.'
 ---
 
 ## The problem
@@ -32,11 +35,9 @@ The hard part isn't the happy path. It's awkward numbers and a slow network, whi
 
 **One screen, three answers:** what it's all worth, how each goal is tracking ("On track for Oct 2028"), and what happened. Scrub the chart and the headline shows that month.
 
-{/* ![Dark mode home screen …](../../assets/work/meridian-dark.png) */}
-
 **Goals you can act on.** Add money or edit a goal and see the payoff first: "This moves House deposit from Oct 2028 to Sep 2028."
 
-{/* ![The goal drawer, adding money …](../../assets/work/meridian-goal.png) */}
+![Step 3 of the new goal drawer: a $250 monthly deposit with a projected Jun 2032 target date, a "Returns aren't guaranteed" note, and an explicit confirmation of which account is charged and when.](../../assets/work/meridian-goals-cover.png)
 
 **A mock API with real-world mess.** Validation, 404s, 409s and 350 ms of latency, with deliberately awkward data: zeros instead of blanks, a 65-character name, a closed portfolio.
 
@@ -51,21 +52,12 @@ The hard part isn't the happy path. It's awkward numbers and a slow network, whi
 
 Labelled controls and tests that query by role, a chart with a screen-reader summary and arrow-key scrubbing, focus-trapping drawers, and no motion for people who prefer less.
 
-{/* ![Light mode …](../../assets/work/meridian-light.png) */}
-
 ## How it changed
 
 It began as a timeboxed exercise on a private-markets API. That needed a glossary, so I rebuilt it around goals with my own API, and most of the engineering carried over. I paired with AI throughout and stayed the one deciding; the [write-up](https://github.com/LBakerDev/meridian-dashboard/blob/main/docs/how-it-was-built.md) covers what I kept and overrode.
 
-## Next
+## What's next
 
 - Playwright end-to-end tests for each form's error paths.
 - A screen reader and contrast pass on the dark palette.
 - Milestones and per-goal history in the chart.
-
-{/*
-  Later, optional:
-  1. Screenshots in src/assets/work/: meridian-dark.png, meridian-goal.png (goal drawer, Add money),
-     meridian-light.png, then uncomment the three image lines above. (meridian-cover.png is a recreation
-     drawn from the app's design and sample data; swap in a real capture if you prefer.)
-*/}

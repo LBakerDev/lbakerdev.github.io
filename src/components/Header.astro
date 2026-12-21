@@ -3,16 +3,15 @@ import MobileNav from './islands/MobileNav';
 import { site, nav } from '../data/site';
 ---
 
-<header class="header">
+<header class="header" data-site-header>
   <div class="container header-inner">
     <a class="brand" href="/">{site.name}</a>
 
     <nav class="desktop-nav" aria-label="Primary">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
-      <a class="btn btn-dark resume" href={site.resumeUrl} data-goatcounter-click="resume-header">Résumé (PDF)</a>
+      <a class="btn resume" href={site.resumeUrl} data-goatcounter-click="resume-header">Résumé (PDF)</a>
     </nav>
 
-    <!-- The only JavaScript on the page: loads when the viewport is phone-sized. -->
     <div class="mobile-nav">
       <MobileNav client:media="(max-width: 767px)" links={[...nav]} resumeUrl={site.resumeUrl} />
     </div>
@@ -24,9 +23,29 @@ import { site, nav } from '../data/site';
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-line);
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .header.is-scrolled {
+    background: color-mix(in srgb, var(--color-bg) 95%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom-color: var(--color-line);
+    box-shadow: 0 4px 16px -12px rgba(17, 19, 24, 0.14);
+  }
+
+  /* When the mobile drawer is open, remove backdrop-filter so fixed overlays cover the full viewport. */
+  .header:has(.menu-button[aria-expanded='true']) {
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom-color: var(--color-line);
+    box-shadow: none;
   }
 
   .header-inner {
@@ -38,23 +57,30 @@ import { site, nav } from '../data/site';
 
   .brand {
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: 1.3125rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--color-ink);
     text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .brand:hover {
+    color: var(--color-accent);
   }
 
   .desktop-nav {
     display: flex;
     align-items: center;
-    gap: 36px;
-    font-size: 0.9375rem;
+    gap: 32px;
+    font-size: var(--text-small);
   }
 
   .desktop-nav a:not(.btn) {
     color: var(--color-ink);
+    font-weight: 500;
     text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
   .desktop-nav a:not(.btn):hover {
@@ -62,13 +88,100 @@ import { site, nav } from '../data/site';
   }
 
   .resume {
-    min-height: 44px;
-    padding: 10px 20px;
-    font-size: 0.9375rem;
+    min-height: 40px;
+    padding: 8px 18px;
+    font-size: var(--text-small);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .resume:hover {
+    border-color: var(--color-ink);
+    background: var(--color-bg);
+    color: var(--color-ink);
   }
 
   .mobile-nav {
     display: none;
+  }
+
+  .mobile-nav :global(.menu-button) {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .mobile-nav :global(.menu-button:hover) {
+    border-color: var(--color-ink);
+    background: var(--color-bg);
+  }
+
+  .mobile-nav :global(.menu-button:active) {
+    transform: translateY(1px);
+  }
+
+  .mobile-nav :global(.menu-backdrop) {
+    position: fixed;
+    inset: 64px 0 0 0;
+    z-index: 48;
+    background: rgba(17, 19, 24, 0.36);
+  }
+
+  .mobile-nav :global(.menu-backdrop[hidden]) {
+    display: none;
+  }
+
+  .mobile-nav :global(.menu-panel) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 64px;
+    z-index: 49;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px var(--gutter) 24px;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 18px 36px -20px rgba(17, 19, 24, 0.25);
+  }
+
+  .mobile-nav :global(.menu-panel[hidden]) {
+    display: none;
+  }
+
+  .mobile-nav :global(.menu-panel a:not(.btn)) {
+    padding: 14px 0;
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-line);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .mobile-nav :global(.menu-panel a:not(.btn):hover) {
+    color: var(--color-accent);
+  }
+
+  .mobile-nav :global(.menu-panel a:not(.btn):active) {
+    color: var(--color-accent-hover);
+  }
+
+  .mobile-nav :global(.menu-panel .btn) {
+    margin-top: 16px;
   }
 
   @media (max-width: 767px) {
@@ -77,7 +190,7 @@ import { site, nav } from '../data/site';
     }
 
     .brand {
-      font-size: 1.125rem;
+      font-size: 1.1875rem;
     }
 
     .desktop-nav {
@@ -89,3 +202,14 @@ import { site, nav } from '../data/site';
     }
   }
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const syncScroll = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+  }
+</script>
