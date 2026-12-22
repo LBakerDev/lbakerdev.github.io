@@ -32,10 +32,11 @@ interface Props {
 
 const { title, description = site.description, type = 'website', showFooter = true } = Astro.props;
 const image: ShareImage = Astro.props.image ?? {
-  src: '/og-image.png',
+  // Bump ?v= when the image changes: LinkedIn and Slack cache previews by URL.
+  src: '/og-image.png?v=2',
   width: 1200,
   height: 630,
-  alt: `${site.name}, ${site.role}`,
+  alt: `${site.name}, ${site.role}. Data products that answer the question before you ask. Beside it, a sample audience growth chart.`,
 };
 const imageUrl = new URL(image.src, Astro.site);
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
