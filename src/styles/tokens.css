@@ -51,4 +51,13 @@
   --radius-lg: 20px;
   --radius-md: 12px;
   --radius-pill: 999px;
+
+  /* Layout: sticky header height, also used as the anchor-scroll offset */
+  --header-h: 80px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-h: 64px;
+  }
 }
