@@ -42,4 +42,14 @@ const person = {
     about: 'About me',
     contact: 'Contact',
   });
+
+  // Once a section link has done its jump, drop the #section from the URL, so a later
+  // refresh doesn't jump back there. Other hashes (#toggle-goatcounter) are left alone.
+  const clearSectionHash = () => {
+    if (!['#work', '#experience', '#about', '#contact'].includes(location.hash)) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+  };
+  window.addEventListener('hashchange', clearSectionHash);
+  if (document.readyState === 'complete') clearSectionHash();
+  else window.addEventListener('load', () => requestAnimationFrame(clearSectionHash));
 </script>
