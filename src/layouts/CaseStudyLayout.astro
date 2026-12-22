@@ -24,7 +24,7 @@ const shareImage = share
 ---
 
 <BaseLayout title={title} description={summary} image={shareImage} type="article">
-  <article class="case">
+  <article class="case" data-case-slug={entry.id}>
     <header class="container head">
       <a class="back" href="/#work">← All work</a>
       <h1>{title}</h1>
@@ -127,6 +127,14 @@ const shareImage = share
     }
   </article>
 </BaseLayout>
+
+<script>
+  import { trackReadDepth } from '../scripts/analytics';
+
+  const article = document.querySelector<HTMLElement>('[data-case-slug]');
+  const prose = article?.querySelector<HTMLElement>('.prose');
+  if (article?.dataset.caseSlug && prose) trackReadDepth(article.dataset.caseSlug, prose);
+</script>
 
 <style>
   .case {

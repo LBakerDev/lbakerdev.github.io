@@ -32,3 +32,14 @@ const person = {
   <Toolkit />
   <About />
 </BaseLayout>
+
+<script>
+  import { trackSectionsReached } from '../scripts/analytics';
+
+  trackSectionsReached({
+    work: 'Case studies',
+    experience: "Where I've shipped",
+    about: 'About me',
+    contact: 'Contact',
+  });
+</script>

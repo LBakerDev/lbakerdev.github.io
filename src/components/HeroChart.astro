@@ -653,6 +653,8 @@ const pointLabel = (s: Series, i: number) =>
 </style>
 
 <script>
+  import { trackOnce } from '../scripts/analytics';
+
   type RangeKey = '7d' | '30d' | '90d';
   type ChannelKey = 'wa' | 'sms' | 'email';
   type Series = {
@@ -809,8 +811,14 @@ const pointLabel = (s: Series, i: number) =>
       });
     };
 
-    hit.addEventListener('pointerdown', (e) => queue(e.clientX));
-    hit.addEventListener('pointermove', (e) => queue(e.clientX), { passive: true });
+    hit.addEventListener('pointerdown', (e) => {
+      trackOnce('chart-explored', 'Hero chart: explored days');
+      queue(e.clientX);
+    });
+    hit.addEventListener('pointermove', (e) => {
+      trackOnce('chart-explored', 'Hero chart: explored days');
+      queue(e.clientX);
+    }, { passive: true });
     hit.addEventListener('pointerleave', (e) => {
       if (e.pointerType === 'touch') return; // keep the tapped day until the next tap or blur
       if (frame) cancelAnimationFrame(frame);
@@ -825,6 +833,7 @@ const pointLabel = (s: Series, i: number) =>
       const next = ({ ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: last } as Record<string, number>)[e.key];
       if (next === undefined) return;
       e.preventDefault();
+      trackOnce('chart-explored-keyboard', 'Hero chart: explored days by keyboard');
       hover = Math.min(last, Math.max(0, next));
       place();
     });
@@ -840,6 +849,7 @@ const pointLabel = (s: Series, i: number) =>
         range = next;
         hover = null;
         render();
+        trackOnce(`chart-range-${next}`, `Hero chart: switched to ${next}`);
       }),
     );
 
@@ -849,6 +859,7 @@ const pointLabel = (s: Series, i: number) =>
         if (!next || next === channel) return;
         channel = next;
         render();
+        trackOnce(`chart-channel-${next}`, `Hero chart: highlighted ${next}`);
       }),
     );
   });
