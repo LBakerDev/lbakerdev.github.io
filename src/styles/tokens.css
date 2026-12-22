@@ -1,13 +1,13 @@
-/* Design tokens — cool architectural neutral with cobalt accent. */
+/* Design tokens — warm stone neutral with cobalt accent. */
 :root {
   /* Color */
-  --color-bg: #f5f7fa;
+  --color-bg: #fafaf8;
   --color-surface: #ffffff;
   --color-placeholder: #e6eaf0;
   --color-ink: #111318;
   --color-muted: #4b5262;
-  --color-line: #e1e5ed;
-  --color-line-strong: #c8d0dd;
+  --color-line: #e4e4df;
+  --color-line-strong: #cfcfc8;
   --color-accent: #2446c8;
   --color-accent-hover: #16308f;
   --color-success: #167940;

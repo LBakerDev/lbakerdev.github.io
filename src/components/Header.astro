@@ -3,6 +3,7 @@ import MobileNav from './islands/MobileNav';
 import { site, nav } from '../data/site';
 ---
 
+<div class="scroll-sentinel" data-scroll-sentinel aria-hidden="true"></div>
 <header class="header" data-site-header>
   <div class="container header-inner">
     <a class="brand" href="/">{site.name}</a>
@@ -19,31 +20,32 @@ import { site, nav } from '../data/site';
 </header>
 
 <style>
+  .scroll-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 8px;
+    pointer-events: none;
+  }
+
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: transparent;
+    background: var(--color-bg);
     border-bottom: 1px solid transparent;
     transition:
-      background-color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out),
       box-shadow var(--duration-fast) var(--ease-out);
   }
 
   .header.is-scrolled {
-    background: color-mix(in srgb, var(--color-bg) 95%, transparent);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
     border-bottom-color: var(--color-line);
     box-shadow: 0 4px 16px -12px rgba(17, 19, 24, 0.14);
   }
 
-  /* When the mobile drawer is open, remove backdrop-filter so fixed overlays cover the full viewport. */
   .header:has(.menu-button[aria-expanded='true']) {
-    background: var(--color-bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     border-bottom-color: var(--color-line);
     box-shadow: none;
   }
@@ -205,11 +207,13 @@ import { site, nav } from '../data/site';
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-site-header]');
-  if (header) {
-    const syncScroll = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
-    };
-    syncScroll();
-    window.addEventListener('scroll', syncScroll, { passive: true });
+  const sentinel = document.querySelector<HTMLElement>('[data-scroll-sentinel]');
+  if (header && sentinel) {
+    new IntersectionObserver(
+      ([entry]) => {
+        header.classList.toggle('is-scrolled', !entry.isIntersecting);
+      },
+      { threshold: 0 },
+    ).observe(sentinel);
   }
 </script>
